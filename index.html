@@ -18,7 +18,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;justify-conten
 <div class="panel"><div class="eyebrow">Tu franquicia</div><h2 style="margin-top:6px">Portland Wolves</h2><div class="stats"><div class="stat"><strong>68</strong><span>VALORACIÓN</span></div><div class="stat"><strong>16</strong><span>FRANQUICIAS</span></div><div class="stat"><strong>0–0</strong><span>RÉCORD</span></div></div></div>
 <div class="panel news"><div class="newsicon">📰</div><div><div class="eyebrow">Última hora</div><b>Comienza una nueva era en Portland</b><div class="muted">La afición espera mucho de su nuevo Head Coach.</div></div></div></section>
 <section id="roster" class="hidden"><div class="eyebrow">Construye tu equipo</div><h1>Plantilla</h1><p class="muted">La energía importa. Observa quién llega más fresco.</p><div class="panel" id="players"></div></section>
-<section id="game" class="hidden"><div class="eyebrow">En directo · Week 1</div><h1>Wolves vs Pilots</h1><div class="panel"><div class="score"><div>🐺<strong id="ours" style="display:block">0</strong><div class="muted">WOLVES</div></div><div>✈️<strong id="theirs" style="display:block">0</strong><div class="muted">PILOTS</div></div></div><div class="eyebrow" id="period" style="text-align:center">1.º CUARTO · 15:00</div><p id="downText" style="text-align:center;font-weight:850">1.º DOWN · 10 YARDAS</p><p id="fieldText" class="muted" style="text-align:center">Balón en tu línea de 42 yardas</p></div><div class="panel"><h2>¿Cuál es la jugada, Coach?</h2><p id="tacticalHint" class="muted">Analiza el down y la distancia antes de elegir.</p><button class="choice" onclick="play('short')">🎯 Pase corto · Seguro y rápido</button><button class="choice" onclick="play('run')">💨 Carrera exterior · Ganar terreno</button><button class="choice" onclick="play('deep')">🚀 Pase profundo · Buscar el gran avance</button><div id="fourthOptions" class="hidden"><button class="choice" onclick="specialTeams('fieldgoal')">🥅 Intentar field goal · 3 puntos</button><button class="choice" onclick="specialTeams('punt')">🦶 Patear el balón · Alejar al rival</button></div><p id="feedback" class="muted" aria-live="polite">Lee la situación y toma una decisión.</p><button class="choice" onclick="resetGame()" style="text-align:center;color:var(--lime)">↻ Reiniciar partido de prueba</button></div></section>
+<section id="game" class="hidden"><div class="eyebrow">En directo · Week 1</div><h1>Wolves vs Pilots</h1><div class="panel"><div class="score"><div>🐺<strong id="ours" style="display:block">0</strong><div class="muted">WOLVES</div></div><div>✈️<strong id="theirs" style="display:block">0</strong><div class="muted">PILOTS</div></div></div><div class="eyebrow" id="period" style="text-align:center">1.º CUARTO · 15:00</div><p id="downText" style="text-align:center;font-weight:850">1.º DOWN · 10 YARDAS</p><p id="fieldText" class="muted" style="text-align:center">Balón en tu línea de 42 yardas</p></div><div class="panel"><h2>¿Cuál es la jugada, Coach?</h2><p id="tacticalHint" class="muted">Analiza el down y la distancia antes de elegir.</p><button class="choice" onclick="play('short')">🎯 Pase corto · Seguro y rápido</button><button class="choice" onclick="play('run')">💨 Carrera exterior · Ganar terreno</button><button class="choice" onclick="play('deep')">🚀 Pase profundo · Buscar el gran avance</button><div id="defenseOptions" class="hidden"><p class="eyebrow">Ahora defiendes · Elige estrategia</p><button class="choice" onclick="defend('pressure')">⚡ Blitz · Presionar al quarterback</button><button class="choice" onclick="defend('coverage')">🛡️ Cobertura · Proteger el pase</button></div><div id="fourthOptions" class="hidden"><button class="choice" onclick="specialTeams('fieldgoal')">🥅 Intentar field goal · 3 puntos</button><button class="choice" onclick="specialTeams('punt')">🦶 Patear el balón · Alejar al rival</button></div><p id="feedback" class="muted" aria-live="polite">Lee la situación y toma una decisión.</p><button class="choice" onclick="resetGame()" style="text-align:center;color:var(--lime)">↻ Reiniciar partido de prueba</button></div></section>
 <section id="calendar" class="hidden"><div class="eyebrow">Camino a playoffs</div><h1>Calendario</h1><p class="muted">17 partidos · 1 semana de descanso</p><div class="panel" id="schedule"></div></section>
 </main><nav><button class="active" data-page="home" onclick="show('home')"><span>🏠</span>Inicio</button><button data-page="roster" onclick="show('roster')"><span>👥</span>Plantilla</button><button data-page="game" onclick="show('game')"><span>🏈</span>Partido</button><button data-page="calendar" onclick="show('calendar')"><span>📅</span>Calendario</button></nav>
 <script>
@@ -27,7 +27,7 @@ function paintRoster(){document.getElementById('players').innerHTML=players.map(
 paintRoster();
 document.getElementById('schedule').innerHTML=Array.from({length:18},(_,i)=>'<div class="week"><span>WEEK '+(i+1)+'</span><span class="tag">'+(i===7?'BYE WEEK':i===0?'vs Seattle Pilots':'Rival por confirmar')+'</span></div>').join('');
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
-let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false;
+let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;
 function advanceClock(seconds){
  while(seconds>0 && !gameOver){
    if(seconds<clock){clock-=seconds;seconds=0;}
@@ -50,7 +50,7 @@ function paintGame(){
  document.getElementById('period').textContent=quarter+'.º CUARTO · '+clockText();
  const hint=down===4?(field>=65?'Cuarto down en zona de anotación: valora arriesgar para sumar puntos.':'Cuarto down: una jugada fallida puede entregar el balón.'):(toGo<=3?'Pocas yardas: carrera o pase corto pueden ser suficientes.':toGo>=8?'Muchas yardas por delante: el pase profundo gana atractivo, pero arriesga más.':'Situación equilibrada: elige según la energía de tus jugadores.');
  document.getElementById('tacticalHint').textContent=hint;
- document.getElementById('fourthOptions').classList.toggle('hidden',down!==4 || gameOver);
+ document.getElementById('fourthOptions').classList.toggle('hidden',down!==4 || gameOver || defensePending);\n document.getElementById('defenseOptions').classList.toggle('hidden',!defensePending || gameOver);\n document.querySelectorAll('#game .panel button.choice').forEach(b=>{if(!b.closest('#defenseOptions') && !b.closest('#fourthOptions') && !b.textContent.includes('Reiniciar'))b.classList.toggle('hidden',defensePending);});
 }
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return}
@@ -79,20 +79,33 @@ function play(type){
  else if(yards>=toGo){down=1;toGo=10;}
  else {down++;toGo=Math.max(1,toGo-yards);}
  if(down>4 && !gameOver){
-   message+=' En cuarto down no alcanzas la marca: cambio de posesión.';
-   const result=Math.random();
-   const points=result<.2?7:result<.48?3:0;
-   opponent+=points;
-   advanceClock(150+Math.floor(Math.random()*151));
-   if(points===7)message+=' Los Pilots responden con touchdown.';
-   else if(points===3)message+=' Los Pilots anotan un field goal.';
-   else message+=' La defensa de Wolves recupera el balón.';
-   down=1;toGo=10;field=25;
+   defensePending=true;
+   message+=' Cambio de posesión: Seattle prepara su ataque. Elige cómo defender.';
  }
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintGame();
  document.getElementById('feedback').textContent=message+' Energía media de los jugadores clave: '+Math.round(avgEnergy)+'%.';
 }
+function defend(strategy){
+ if(!defensePending || gameOver)return;
+ const lb=players.find(x=>x.pos==='LB'), cb=players.find(x=>x.pos==='CB');
+ const energy=(lb.energy+cb.energy)/2;
+ let chance=strategy==='pressure'?0.38:0.34;
+ chance+=(energy-70)*0.002;
+ if(strategy==='pressure')chance+=0.08;
+ else chance-=0.02;
+ chance=Math.max(0.08,Math.min(0.72,chance));
+ advanceClock(150+Math.floor(Math.random()*151));
+ const roll=Math.random(); let message='';
+ if(roll<chance){message=strategy==='pressure'?'¡SACK! El blitz desarma el ataque de Seattle.':'¡Pase defendido! La cobertura obliga a despejar.';}
+ else if(roll<chance+0.18){opponent+=3;message='Seattle encuentra espacio para un field goal. Suma 3 puntos.';}
+ else{opponent+=7;message='Los Pilots rompen la defensa y anotan touchdown. Suman 7 puntos.';}
+ lb.energy=Math.max(20,lb.energy-4);cb.energy=Math.max(20,cb.energy-4);
+ defensePending=false;down=1;toGo=10;field=25;
+ if(gameOver)message+=' Se acaba el tiempo: final del partido.';
+ paintRoster();paintGame();document.getElementById('feedback').textContent=message+' Energía defensiva media: '+Math.round(energy)+'%.';
+}
+
 function specialTeams(choice){
  if(gameOver || down!==4)return;
  let message='';
@@ -121,6 +134,6 @@ function specialTeams(choice){
  document.getElementById('feedback').textContent=message;
 }
 
-function resetGame(){score=0;opponent=0;down=1;toGo=10;field=42;quarter=1;clock=900;gameOver=false;players.forEach(x=>x.energy=({QB:92,RB:78,WR:x.name==='T. Wilson'?86:69,'LB':88,'CB':74,'OL · unidad':81,K:95}[x.pos]));paintRoster();paintGame();document.getElementById('feedback').textContent='Partido reiniciado. ¿Cuál es la jugada, Coach?';}
+function resetGame(){defensePending=false;score=0;opponent=0;down=1;toGo=10;field=42;quarter=1;clock=900;gameOver=false;players.forEach(x=>x.energy=({QB:92,RB:78,WR:x.name==='T. Wilson'?86:69,'LB':88,'CB':74,'OL · unidad':81,K:95}[x.pos]));paintRoster();paintGame();document.getElementById('feedback').textContent='Partido reiniciado. ¿Cuál es la jugada, Coach?';}
 paintGame();
 </script></body></html>
