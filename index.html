@@ -45,8 +45,8 @@ function clockText(){
 function paintGame(){
  document.getElementById('ours').textContent=score;
  document.getElementById('theirs').textContent=opponent;
- document.getElementById('downText').textContent=down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
- document.getElementById('fieldText').textContent=field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
+ document.getElementById('downText').textContent=defensePending?'POSESIÓN PILOTS · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
+ document.getElementById('fieldText').textContent=defensePending?'Seattle prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
  document.getElementById('period').textContent=quarter+'.º CUARTO · '+clockText();
  const hint=down===4?(field>=65?'Cuarto down en zona de anotación: valora arriesgar para sumar puntos.':'Cuarto down: una jugada fallida puede entregar el balón.'):(toGo<=3?'Pocas yardas: carrera o pase corto pueden ser suficientes.':toGo>=8?'Muchas yardas por delante: el pase profundo gana atractivo, pero arriesga más.':'Situación equilibrada: elige según la energía de tus jugadores.');
  document.getElementById('tacticalHint').textContent=hint;
