@@ -26,38 +26,55 @@ const players=[['M. Carter','QB',92],['J. Brooks','RB',78],['T. Wilson','WR',86]
 document.getElementById('players').innerHTML=players.map(p=>'<div class="player"><div><b>'+p[0]+'</b><div class="muted">'+p[1]+'</div></div><div style="text-align:right"><b>'+p[2]+'%</b><div class="energy"><i style="width:'+p[2]+'%"></i></div></div></div>').join('');
 document.getElementById('schedule').innerHTML=Array.from({length:18},(_,i)=>'<div class="week"><span>WEEK '+(i+1)+'</span><span class="tag">'+(i===7?'BYE WEEK':i===0?'vs Seattle Pilots':'Rival por confirmar')+'</span></div>').join('');
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
-let score=0, opponent=0, down=1, toGo=10, field=42, plays=0;
+let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false;
+function advanceClock(seconds){
+ while(seconds>0 && !gameOver){
+   if(seconds<clock){clock-=seconds;seconds=0;}
+   else{
+     seconds-=clock;
+     if(quarter===4){clock=0;gameOver=true;}
+     else{quarter++;clock=900;}
+   }
+ }
+}
+function clockText(){
+ const m=Math.floor(clock/60), s=clock%60;
+ return m+':'+String(s).padStart(2,'0');
+}
 function paintGame(){
  document.getElementById('ours').textContent=score;
  document.getElementById('theirs').textContent=opponent;
  document.getElementById('downText').textContent=down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
  document.getElementById('fieldText').textContent=field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
- document.getElementById('period').textContent='1.º CUARTO · '+Math.max(0,15-Math.floor(plays/4))+':'+(plays%4===0?'00':'00');
+ document.getElementById('period').textContent=quarter+'.º CUARTO · '+clockText();
 }
 function play(type){
- if(field>=100){document.getElementById('feedback').textContent='¡Touchdown! Reinicia el partido para volver a jugar.';return}
+ if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return}
  const options={short:{min:2,max:8,fail:.13,label:'Pase corto'},run:{min:-2,max:9,fail:.22,label:'Carrera exterior'},deep:{min:0,max:25,fail:.42,label:'Pase profundo'}};
  const p=options[type], roll=Math.random();
  let yards, message;
  if(roll<p.fail){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':'Pase incompleto. No hay avance.';}
  else {yards=Math.floor(Math.random()*(p.max-p.min+1))+p.min;message=yards>=toGo?'¡Primer down! Has movido las cadenas.':yards>0?'Buena jugada: avanzas '+yards+' yardas.': 'La defensa te detiene.';}
- plays++;
+ advanceClock(25+Math.floor(Math.random()*16));
  if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
- if(field>=100){score+=7;message='¡TOUCHDOWN WOLVES! '+p.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
+ if(field>=100 && !gameOver){score+=7;message='¡TOUCHDOWN WOLVES! '+p.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}
  else {down++;toGo=Math.max(1,toGo-yards);}
- if(down>4){
+ if(down>4 && !gameOver){
    message+=' En cuarto down no alcanzas la marca: cambio de posesión.';
-   const points=Math.random()<.22?7:Math.random()<.55?3:0;
+   const result=Math.random();
+   const points=result<.2?7:result<.48?3:0;
    opponent+=points;
+   advanceClock(150+Math.floor(Math.random()*151));
    if(points===7)message+=' Los Pilots responden con touchdown.';
    else if(points===3)message+=' Los Pilots anotan un field goal.';
    else message+=' La defensa de Wolves recupera el balón.';
-   down=1;toGo=10;field=100-field;
+   down=1;toGo=10;field=25;
  }
+ if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintGame();
  document.getElementById('feedback').textContent=message;
 }
-function resetGame(){score=0;opponent=0;down=1;toGo=10;field=42;plays=0;paintGame();document.getElementById('feedback').textContent='Partido reiniciado. ¿Cuál es la jugada, Coach?';}
+function resetGame(){score=0;opponent=0;down=1;toGo=10;field=42;quarter=1;clock=900;gameOver=false;paintGame();document.getElementById('feedback').textContent='Partido reiniciado. ¿Cuál es la jugada, Coach?';}
 paintGame();
 </script></body></html>
