@@ -25,7 +25,9 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;justify-conten
 <script>
 const initialPlayers=[{name:'M. Carter',pos:'QB',energy:92},{name:'J. Brooks',pos:'RB',energy:78},{name:'T. Wilson',pos:'WR',energy:86},{name:'A. Reed',pos:'WR',energy:69},{name:'D. Foster',pos:'LB',energy:88},{name:'K. Hayes',pos:'CB',energy:74},{name:'Línea ofensiva',pos:'OL · unidad',energy:81},{name:'R. Cole',pos:'K',energy:95}];
 const marketPool=[{id:'qb2',name:'E. Mitchell',pos:'QB',energy:88,cost:4.2,salary:3.2,years:3,ovr:82,desc:'Pasador fiable y buen suplente'},{id:'rb2',name:'D. Jackson',pos:'RB',energy:91,cost:3.1,salary:2.1,years:3,ovr:84,desc:'Corredor explosivo'},{id:'wr3',name:'C. Bennett',pos:'WR',energy:94,cost:3.8,salary:2.8,years:4,ovr:86,desc:'Receptor rápido para pases profundos'},{id:'lb2',name:'S. Turner',pos:'LB',energy:89,cost:2.9,salary:1.9,years:2,ovr:83,desc:'Linebacker agresivo contra la carrera'},{id:'cb2',name:'N. Price',pos:'CB',energy:87,cost:3.4,salary:2.4,years:3,ovr:84,desc:'Especialista en cobertura'}];
-let budget=18,signedIds=[];\nconst salaryCap=25,basePayroll=16;\nlet signedContracts={};
+let budget=18,signedIds=[];
+const salaryCap=25,basePayroll=16;
+let signedContracts={};
 try{const saved=JSON.parse(localStorage.getItem('fourthDownFranchise')||'null');if(saved){budget=typeof saved.budget==='number'?saved.budget:budget;signedIds=Array.isArray(saved.signedIds)?saved.signedIds:[];signedContracts=saved.signedContracts||{};}}catch(e){}
 const players=initialPlayers.concat(marketPool.filter(p=>signedIds.includes(p.id)).map(p=>({name:p.name,pos:p.pos,energy:p.energy})));
 function saveFranchise(){try{localStorage.setItem('fourthDownFranchise',JSON.stringify({budget,signedIds,signedContracts}));}catch(e){}}
@@ -56,7 +58,8 @@ paintRoster();
 paintMarket();
 document.getElementById('schedule').innerHTML=Array.from({length:18},(_,i)=>'<div class="week"><span>WEEK '+(i+1)+'</span><span class="tag">'+(i===7?'BYE WEEK':i===0?'vs Seattle Pilots':'Rival por confirmar')+'</span></div>').join('');
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
-let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;\nlet matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0};
+let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;
+let matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0};
 function advanceClock(seconds){
  while(seconds>0 && !gameOver){
    if(seconds<clock){clock-=seconds;seconds=0;}
@@ -72,7 +75,8 @@ function clockText(){
  return m+':'+String(s).padStart(2,'0');
 }
 function paintGame(){
- document.getElementById('ours').textContent=score;\n if(gameOver)showPostgame();
+ document.getElementById('ours').textContent=score;
+ if(gameOver)showPostgame();
  document.getElementById('theirs').textContent=opponent;
  document.getElementById('downText').textContent=defensePending?'POSESIÓN PILOTS · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
  document.getElementById('fieldText').textContent=defensePending?'Seattle prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
@@ -86,7 +90,8 @@ function paintGame(){
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return}
  const options={short:{min:2,max:8,fail:.13,label:'Pase corto'},run:{min:-2,max:9,fail:.22,label:'Carrera exterior'},deep:{min:0,max:25,fail:.42,label:'Pase profundo'}};
- const p=options[type];\n matchStats.plays++;
+ const p=options[type];
+ matchStats.plays++;
  const involved=type==='run'?['RB','OL · unidad']:['QB','WR'];
  const keyPlayers=players.filter(x=>involved.includes(x.pos));
  const avgEnergy=keyPlayers.reduce((sum,x)=>sum+x.energy,0)/keyPlayers.length;
@@ -105,7 +110,8 @@ function play(type){
  keyPlayers.forEach(x=>x.energy=Math.max(20,x.energy-(type==='deep'?4:3)));
  paintRoster();
  advanceClock(25+Math.floor(Math.random()*16));
- matchStats.yards+=yards;\n if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
+ matchStats.yards+=yards;
+ if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
  if(field>=100 && !gameOver){score+=7;matchStats.touchdowns++;message='¡TOUCHDOWN WOLVES! '+p.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}
  else {down++;toGo=Math.max(1,toGo-yards);}
@@ -117,7 +123,17 @@ function play(type){
  paintGame();
  document.getElementById('feedback').textContent=message+' Energía media de los jugadores clave: '+Math.round(avgEnergy)+'%.';
 }
-function showPostgame(){\n const won=score>opponent;\n document.getElementById('postgame').classList.remove('hidden');\n document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';\n document.getElementById('statPlays').textContent=matchStats.plays;\n document.getElementById('statYards').textContent=matchStats.yards;\n document.getElementById('statTD').textContent=matchStats.touchdowns;\n const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);\n document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');\n}\nfunction defend(strategy){
+function showPostgame(){
+ const won=score>opponent;
+ document.getElementById('postgame').classList.remove('hidden');
+ document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';
+ document.getElementById('statPlays').textContent=matchStats.plays;
+ document.getElementById('statYards').textContent=matchStats.yards;
+ document.getElementById('statTD').textContent=matchStats.touchdowns;
+ const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);
+ document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+}
+function defend(strategy){
  if(!defensePending || gameOver)return;
  const lb=players.find(x=>x.pos==='LB'), cb=players.find(x=>x.pos==='CB');
  const energy=(lb.energy+cb.energy)/2;
@@ -174,7 +190,8 @@ paintGame();
 paintRoster();
 document.getElementById('schedule').innerHTML=Array.from({length:18},(_,i)=>'<div class="week"><span>WEEK '+(i+1)+'</span><span class="tag">'+(i===7?'BYE WEEK':i===0?'vs Seattle Pilots':'Rival por confirmar')+'</span></div>').join('');
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
-let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;\nlet matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0};
+let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;
+let matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0};
 function advanceClock(seconds){
  while(seconds>0 && !gameOver){
    if(seconds<clock){clock-=seconds;seconds=0;}
@@ -190,7 +207,8 @@ function clockText(){
  return m+':'+String(s).padStart(2,'0');
 }
 function paintGame(){
- document.getElementById('ours').textContent=score;\n if(gameOver)showPostgame();
+ document.getElementById('ours').textContent=score;
+ if(gameOver)showPostgame();
  document.getElementById('theirs').textContent=opponent;
  document.getElementById('downText').textContent=defensePending?'POSESIÓN PILOTS · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
  document.getElementById('fieldText').textContent=defensePending?'Seattle prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
@@ -204,7 +222,8 @@ function paintGame(){
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return}
  const options={short:{min:2,max:8,fail:.13,label:'Pase corto'},run:{min:-2,max:9,fail:.22,label:'Carrera exterior'},deep:{min:0,max:25,fail:.42,label:'Pase profundo'}};
- const p=options[type];\n matchStats.plays++;
+ const p=options[type];
+ matchStats.plays++;
  const involved=type==='run'?['RB','OL · unidad']:['QB','WR'];
  const keyPlayers=players.filter(x=>involved.includes(x.pos));
  const avgEnergy=keyPlayers.reduce((sum,x)=>sum+x.energy,0)/keyPlayers.length;
@@ -223,7 +242,8 @@ function play(type){
  keyPlayers.forEach(x=>x.energy=Math.max(20,x.energy-(type==='deep'?4:3)));
  paintRoster();
  advanceClock(25+Math.floor(Math.random()*16));
- matchStats.yards+=yards;\n if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
+ matchStats.yards+=yards;
+ if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
  if(field>=100 && !gameOver){score+=7;matchStats.touchdowns++;message='¡TOUCHDOWN WOLVES! '+p.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}
  else {down++;toGo=Math.max(1,toGo-yards);}
@@ -235,7 +255,17 @@ function play(type){
  paintGame();
  document.getElementById('feedback').textContent=message+' Energía media de los jugadores clave: '+Math.round(avgEnergy)+'%.';
 }
-function showPostgame(){\n const won=score>opponent;\n document.getElementById('postgame').classList.remove('hidden');\n document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';\n document.getElementById('statPlays').textContent=matchStats.plays;\n document.getElementById('statYards').textContent=matchStats.yards;\n document.getElementById('statTD').textContent=matchStats.touchdowns;\n const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);\n document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');\n}\nfunction defend(strategy){
+function showPostgame(){
+ const won=score>opponent;
+ document.getElementById('postgame').classList.remove('hidden');
+ document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';
+ document.getElementById('statPlays').textContent=matchStats.plays;
+ document.getElementById('statYards').textContent=matchStats.yards;
+ document.getElementById('statTD').textContent=matchStats.touchdowns;
+ const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);
+ document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+}
+function defend(strategy){
  if(!defensePending || gameOver)return;
  const lb=players.find(x=>x.pos==='LB'), cb=players.find(x=>x.pos==='CB');
  const energy=(lb.energy+cb.energy)/2;
@@ -298,7 +328,8 @@ function signPlayer(id){
 paintRoster();
 document.getElementById('schedule').innerHTML=Array.from({length:18},(_,i)=>'<div class="week"><span>WEEK '+(i+1)+'</span><span class="tag">'+(i===7?'BYE WEEK':i===0?'vs Seattle Pilots':'Rival por confirmar')+'</span></div>').join('');
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
-let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;\nlet matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0};
+let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;
+let matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0};
 function advanceClock(seconds){
  while(seconds>0 && !gameOver){
    if(seconds<clock){clock-=seconds;seconds=0;}
@@ -314,7 +345,8 @@ function clockText(){
  return m+':'+String(s).padStart(2,'0');
 }
 function paintGame(){
- document.getElementById('ours').textContent=score;\n if(gameOver)showPostgame();
+ document.getElementById('ours').textContent=score;
+ if(gameOver)showPostgame();
  document.getElementById('theirs').textContent=opponent;
  document.getElementById('downText').textContent=defensePending?'POSESIÓN PILOTS · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
  document.getElementById('fieldText').textContent=defensePending?'Seattle prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
@@ -328,7 +360,8 @@ function paintGame(){
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return}
  const options={short:{min:2,max:8,fail:.13,label:'Pase corto'},run:{min:-2,max:9,fail:.22,label:'Carrera exterior'},deep:{min:0,max:25,fail:.42,label:'Pase profundo'}};
- const p=options[type];\n matchStats.plays++;
+ const p=options[type];
+ matchStats.plays++;
  const involved=type==='run'?['RB','OL · unidad']:['QB','WR'];
  const keyPlayers=players.filter(x=>involved.includes(x.pos));
  const avgEnergy=keyPlayers.reduce((sum,x)=>sum+x.energy,0)/keyPlayers.length;
@@ -347,7 +380,8 @@ function play(type){
  keyPlayers.forEach(x=>x.energy=Math.max(20,x.energy-(type==='deep'?4:3)));
  paintRoster();
  advanceClock(25+Math.floor(Math.random()*16));
- matchStats.yards+=yards;\n if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
+ matchStats.yards+=yards;
+ if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
  if(field>=100 && !gameOver){score+=7;matchStats.touchdowns++;message='¡TOUCHDOWN WOLVES! '+p.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}
  else {down++;toGo=Math.max(1,toGo-yards);}
@@ -359,7 +393,17 @@ function play(type){
  paintGame();
  document.getElementById('feedback').textContent=message+' Energía media de los jugadores clave: '+Math.round(avgEnergy)+'%.';
 }
-function showPostgame(){\n const won=score>opponent;\n document.getElementById('postgame').classList.remove('hidden');\n document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';\n document.getElementById('statPlays').textContent=matchStats.plays;\n document.getElementById('statYards').textContent=matchStats.yards;\n document.getElementById('statTD').textContent=matchStats.touchdowns;\n const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);\n document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');\n}\nfunction defend(strategy){
+function showPostgame(){
+ const won=score>opponent;
+ document.getElementById('postgame').classList.remove('hidden');
+ document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';
+ document.getElementById('statPlays').textContent=matchStats.plays;
+ document.getElementById('statYards').textContent=matchStats.yards;
+ document.getElementById('statTD').textContent=matchStats.touchdowns;
+ const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);
+ document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+}
+function defend(strategy){
  if(!defensePending || gameOver)return;
  const lb=players.find(x=>x.pos==='LB'), cb=players.find(x=>x.pos==='CB');
  const energy=(lb.energy+cb.energy)/2;
