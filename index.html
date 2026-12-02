@@ -374,8 +374,8 @@ function paintGame(){
  document.getElementById('ours').textContent=score;
  if(gameOver)showPostgame();
  document.getElementById('theirs').textContent=opponent;
- document.getElementById('downText').textContent=defensePending?'POSESIÓN PILOTS · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
- document.getElementById('fieldText').textContent=defensePending?'Seattle prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
+ document.getElementById('downText').textContent=defensePending?'POSESIÓN '+(currentOpponent()||'RIVAL').toUpperCase()+' · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
+ document.getElementById('fieldText').textContent=defensePending?(currentOpponent()||'El rival')+' prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
  document.getElementById('period').textContent=quarter+'.º CUARTO · '+clockText();
  const hint=down===4?(field>=65?'Cuarto down en zona de anotación: valora arriesgar para sumar puntos.':'Cuarto down: una jugada fallida puede entregar el balón.'):(toGo<=3?'Pocas yardas: carrera o pase corto pueden ser suficientes.':toGo>=8?'Muchas yardas por delante: el pase profundo gana atractivo, pero arriesga más.':'Situación equilibrada: elige según la energía de tus jugadores.');
  document.getElementById('tacticalHint').textContent=hint;
@@ -410,7 +410,8 @@ function play(type){
  if(type==='deep'&&toGo>=8)tactical-=.06;
  if(type==='deep'&&field>=75)tactical+=.045;
  const skillBonus=(executionSkill-75)*.0032;
- const failureChance=Math.max(.045,Math.min(.7,option.fail+fatiguePenalty-skillBonus-tactical));
+ const rival=getOpponentProfile();let rivalResistance=opponentDifficulty()*.45;if(rival){if(rival.defense==='pressure'&&type!=='run')rivalResistance+=.035;if(rival.defense==='coverage'&&type==='deep')rivalResistance+=.055;if(rival.defense==='balanced'&&type==='short')rivalResistance+=.012;}
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance));
  matchStats.plays++;
  let yards=0,message='';
  if(Math.random()<failureChance){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':'Pase incompleto. La presión o la cobertura impiden completar el pase.';}
@@ -431,7 +432,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: Seattle prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%.';
+ document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+'.';
 }
 function showPostgame(){
  const won=score>opponent;
