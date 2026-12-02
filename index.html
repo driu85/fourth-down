@@ -204,7 +204,7 @@ function play(type){
  paintRoster();
  advanceClock(25+Math.floor(Math.random()*16));
  matchStats.yards+=yards;
- const qb=players.find(x=>x.pos==='QB'),rb=players.find(x=>x.pos==='RB'),wr=players.filter(x=>x.pos==='WR').sort((a,b)=>(b.energy-a.energy))[0],ol=players.find(x=>x.pos==='OL · unidad');
+ const qb=players.find(x=>x.pos==='QB'),rb=players.find(x=>x.pos==='RB'),receivers=players.filter(x=>x.pos==='WR'),wr=receivers[Math.floor(Math.random()*receivers.length)],ol=players.find(x=>x.pos==='OL · unidad');
  if(type==='run'){addMatchStat(rb,'rushingYards',yards);addMatchStat(ol,'runBlocks',1);}else{addMatchStat(qb,'passingYards',yards);if(yards>0){addMatchStat(wr,'receptions',1);addMatchStat(wr,'receivingYards',yards);}}
  if(yards<0){field=Math.max(0,field+yards)}else{field=Math.min(100,field+yards)}
  if(field>=100 && !gameOver){score+=7;matchStats.touchdowns++;if(type==='run'){addMatchStat(rb,'rushingTD',1);}else{addMatchStat(qb,'passingTD',1);addMatchStat(wr,'receivingTD',1);}message='¡TOUCHDOWN WOLVES! '+p.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
@@ -1010,11 +1010,13 @@ function showSeasonAwards(){
  const eligible=players.map(p=>({player:p,stats:statFor(p)}));
  const offenseScore=x=>(x.stats.passingYards||0)*0.08+(x.stats.passingTD||0)*8+(x.stats.rushingYards||0)*0.12+(x.stats.rushingTD||0)*8+(x.stats.receivingYards||0)*0.12+(x.stats.receivingTD||0)*8+(x.stats.receptions||0)*1.5;
  const defenseScore=x=>(x.stats.tackles||0)*3+(x.stats.sacks||0)*8+(x.stats.passDeflections||0)*5;
- const byScore=(fn)=>eligible.slice().sort((a,b)=>fn(b)-fn(a))[0];
- const mvp=byScore(x=>x.player.pos==='QB'?offenseScore(x)*1.15+defenseScore(x):offenseScore(x)+defenseScore(x));
- const opoy=byScore(x=>offenseScore(x));
- const dpoy=byScore(x=>defenseScore(x));
- const rookie=eligible.filter(x=>x.player.rookie).sort((a,b)=>offenseScore(b)+defenseScore(b)-(offenseScore(a)+defenseScore(a)))[0];
+ const byScore=(list,fn)=>list.slice().sort((a,b)=>fn(b)-fn(a))[0];
+ const mvp=byScore(eligible,x=>x.player.pos==='QB'?offenseScore(x)*1.15+defenseScore(x):offenseScore(x)+defenseScore(x));
+ const offensive=eligible.filter(x=>['QB','RB','WR'].includes(x.player.pos));
+ const defensive=eligible.filter(x=>['LB','CB'].includes(x.player.pos));
+ const opoy=byScore(offensive,x=>offenseScore(x));
+ const dpoy=byScore(defensive,x=>defenseScore(x));
+ const rookie=byScore(eligible.filter(x=>x.player.rookie),x=>offenseScore(x)+defenseScore(x));
  const winner=(x)=>x?x.player.name+' · '+x.player.pos:'Sin candidato';
  season.awards={MVP:winner(mvp),OPOY:winner(opoy),DPOY:winner(dpoy),ROY:winner(rookie)};
  const cards=[['MVP','Jugador más valioso',mvp],['OPOY','Mejor jugador ofensivo',opoy],['DPOY','Mejor jugador defensivo',dpoy],['ROY','Rookie of the Year',rookie]];
