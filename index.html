@@ -28,6 +28,27 @@ const marketPool=[{id:'qb2',name:'E. Mitchell',pos:'QB',age:25,energy:88,cost:4.
 let budget=18,signedIds=[];
 const salaryCap=25,basePayroll=16;
 const seasonOpponents=["Seattle Pilots","Chicago Wolves","Detroit Motors","Boston Harbors","Pittsburgh Ironclads","Denver Summit","Salt Lake Yetis",null,"Miami Sharks","Atlanta Vipers","Charlotte Crowns","Nashville Outlaws","Dallas Wranglers","Houston Comets","Phoenix Scorpions","San Diego Tritons","Seattle Pilots","Chicago Wolves"];
+const opponentProfiles={
+ 'Seattle Pilots':{rating:78,offense:'pass',defense:'coverage',identity:'Ataque aéreo · defensa disciplinada',strength:'Pases profundos',weakness:'Juego terrestre',emoji:'✈️'},
+ 'Chicago Wolves':{rating:82,offense:'run',defense:'pressure',identity:'Físico · presión constante',strength:'Carreras potentes',weakness:'Cobertura exterior',emoji:'🐺'},
+ 'Detroit Motors':{rating:75,offense:'balanced',defense:'pressure',identity:'Equilibrado · línea agresiva',strength:'Presión al QB',weakness:'Ritmo irregular',emoji:'⚙️'},
+ 'Boston Harbors':{rating:80,offense:'pass',defense:'coverage',identity:'Táctico · secundaria experta',strength:'Cobertura',weakness:'Carreras interiores',emoji:'⚓'},
+ 'Pittsburgh Ironclads':{rating:84,offense:'run',defense:'pressure',identity:'Defensa dominante · juego físico',strength:'Placajes y sacks',weakness:'Pases rápidos',emoji:'⚒️'},
+ 'Denver Summit':{rating:83,offense:'pass',defense:'balanced',identity:'Ataque vertical · gran potencia',strength:'Pases largos',weakness:'Defensa contra carrera',emoji:'🏔️'},
+ 'Salt Lake Yetis':{rating:72,offense:'run',defense:'coverage',identity:'Equipo joven · ritmo alto',strength:'Velocidad terrestre',weakness:'Experiencia',emoji:'❄️'},
+ 'Miami Sharks':{rating:79,offense:'pass',defense:'pressure',identity:'Explosivo · blitz frecuente',strength:'Velocidad ofensiva',weakness:'Defensa expuesta',emoji:'🦈'},
+ 'Atlanta Vipers':{rating:77,offense:'balanced',defense:'coverage',identity:'Versátil · juego inteligente',strength:'Adaptabilidad',weakness:'Falta de contundencia',emoji:'🐍'},
+ 'Charlotte Crowns':{rating:74,offense:'pass',defense:'balanced',identity:'Jóvenes talentos · ataque aéreo',strength:'Receptores',weakness:'Protección del QB',emoji:'👑'},
+ 'Nashville Outlaws':{rating:81,offense:'run',defense:'pressure',identity:'Potencia · fútbol de contacto',strength:'Juego terrestre',weakness:'Pases profundos',emoji:'🤠'},
+ 'Dallas Wranglers':{rating:86,offense:'balanced',defense:'coverage',identity:'Candidato al título · plantilla completa',strength:'Equilibrio total',weakness:'Pocas debilidades',emoji:'⭐'},
+ 'Houston Comets':{rating:76,offense:'pass',defense:'coverage',identity:'Ataque rápido · defensa zonal',strength:'Pases cortos',weakness:'Juego físico',emoji:'☄️'},
+ 'Phoenix Scorpions':{rating:80,offense:'run',defense:'balanced',identity:'Resistencia · ritmo constante',strength:'Control del reloj',weakness:'Pases bajo presión',emoji:'🌵'},
+ 'San Diego Tritons':{rating:78,offense:'pass',defense:'pressure',identity:'Agresivo · busca jugadas grandes',strength:'Pases profundos',weakness:'Riesgo defensivo',emoji:'🌊'}
+};
+function currentOpponent(){return seasonOpponents[season.week-1]||null;}
+function getOpponentProfile(){const name=currentOpponent();return name?opponentProfiles[name]||{rating:75,offense:'balanced',defense:'balanced',identity:'Equipo equilibrado',strength:'Versatilidad',weakness:'Sin debilidad clara',emoji:'🏈'}:null;}
+function opponentDifficulty(){const p=getOpponentProfile();return p?Math.max(-.12,Math.min(.12,(p.rating-78)*.006)):0;}
+
 let season={seasonNumber:1,week:1,wins:0,losses:0,ties:0,results:[],history:[],morale:70,seenEvents:[],playerStats:{},awards:null};
 let teamMorale=70,currentEvent=null,eventResolved=false;
 try{const savedSeason=JSON.parse(localStorage.getItem("fourthDownSeason")||"null");if(savedSeason&&savedSeason.week>=1&&savedSeason.week<=19)season={...season,...savedSeason};teamMorale=Number.isFinite(season.morale)?season.morale:70;}catch(e){}
@@ -111,6 +132,7 @@ function paintSeason(){
  if(document.getElementById('leagueStandings'))renderLeague();
  const label=document.getElementById('seasonLabel');
  if(label)label.textContent='SEASON '+String(season.seasonNumber||1).padStart(2,'0')+' · WEEK '+Math.min(season.week,18);
+ const profile=getOpponentProfile();const title=document.getElementById('gameTitle');if(title)title.textContent=profile?'Wolves vs '+currentOpponent():'Semana de descanso';const badge=document.querySelector('#game .eyebrow');if(badge)badge.textContent=profile?profile.identity+' · GRL '+profile.rating:'SEMANA DE DESCANSO';
  const record=document.getElementById('recordValue');
  if(record)record.textContent=season.wins+'–'+season.losses+(season.ties?'–'+season.ties:'');
  const next=currentOpponent();
@@ -365,6 +387,7 @@ function averageSkill(p,keys,fallback=70){const values=keys.map(k=>p&&p.skills&&
 function selectContributor(list,keys){if(!list.length)return null;return [...list].sort((a,b)=>averageSkill(b,keys)+(b.ovr||70)*.15+(b.energy||70)*.08-averageSkill(a,keys)-(a.ovr||70)*.15-(a.energy||70)*.08)[0];}
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return;}
+ if(!currentOpponent()){document.getElementById('feedback').textContent='Semana de descanso: no hay partido programado. Continúa la jornada desde el calendario.';return;}
  const options={short:{min:2,max:9,fail:.12,label:'Pase corto'},run:{min:-2,max:10,fail:.2,label:'Carrera'},deep:{min:0,max:28,fail:.39,label:'Pase profundo'}};
  const option=options[type];if(!option)return;
  const qbs=activePlayersForPositions(['QB']),rbs=activePlayersForPositions(['RB']),ols=activePlayersForPositions(['OL · unidad']),wrs=activePlayersForPositions(['WR']);
@@ -432,7 +455,7 @@ function defend(strategy){
  stopChance+=pressure?.07:-.015;
  if(defensiveTactic===strategy)stopChance+=.065;
  else if(defensiveTactic!=='balanced')stopChance-=.035;
- const offenseCounter=(season.opponentOffense||'balanced');
+ const rival=getOpponentProfile();const offenseCounter=rival?rival.offense:'balanced';stopChance-=opponentDifficulty()*.55;if(rival&&defensiveTactic!==rival.defense)stopChance-=.012;
  if((pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'))stopChance-=.035;
  stopChance=Math.max(.08,Math.min(.72,stopChance));
  advanceClock(130+Math.floor(Math.random()*171));
@@ -440,8 +463,8 @@ function defend(strategy){
  if(roll<stopChance){matchStats.defensiveStops++;if(pressure){addMatchStat(lb,'tackles',1);addMatchStat(lb,'sacks',1);message='¡SACK! '+lb.name+' supera la protección y derriba al quarterback.';}else{addMatchStat(cb,'tackles',1);addMatchStat(cb,'passDeflections',1);message='¡Pase defendido! '+cb.name+' gana el duelo y fuerza el despeje.';}}
  else{
   const explosiveChance=Math.max(.08,Math.min(.32,.19+(75-defensiveSkill)*.003+(70-energy)*.0015));
-  if(Math.random()<explosiveChance){opponent+=7;message='Seattle encuentra un hueco y anota touchdown.';}
-  else{opponent+=3;message='Seattle avanza lo suficiente para convertir un field goal.';}
+  if(Math.random()<explosiveChance){opponent+=7;message=(rival?currentOpponent():'El rival')+' encuentra un hueco y anota touchdown.';}
+  else{opponent+=3;message=(rival?currentOpponent():'El rival')+' avanza lo suficiente para convertir un field goal.';}
  }
  [lb,cb].forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-5);if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  defensePending=false;down=1;toGo=10;field=25;
@@ -463,11 +486,11 @@ function specialTeams(choice){
    message='Punt: alejas el balón y obligas a Seattle a empezar más atrás.';
  }
  advanceClock(120+Math.floor(Math.random()*91));
- const result=Math.random();
- const points=result<0.12?7:result<0.32?3:0;
+ const rival=getOpponentProfile();const difficulty=opponentDifficulty();const result=Math.random();
+ const points=result<Math.max(.06,.12+difficulty+(rival&&rival.offense==='pass'?.035:0))?7:result<Math.max(.18,.32+difficulty*.7)?3:0;
  opponent+=points;
- if(points===7)message+=' Los Pilots responden con touchdown.';
- else if(points===3)message+=' Seattle consigue un field goal.';
+ if(points===7)message+=' '+(rival?currentOpponent():'El rival')+' responde con touchdown.';
+ else if(points===3)message+=' '+(rival?currentOpponent():'El rival')+' consigue un field goal.';
  else message+=' La defensa de Portland evita que anoten.';
  down=1;toGo=10;field=choice==='punt'?18:25;
  if(clock===0 || quarter===4 && gameOver){gameOver=true;message+=' Final del partido.';}
