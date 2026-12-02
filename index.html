@@ -245,6 +245,45 @@ function setOffenseTactic(tactic){season.offenseTactic=tactic;saveFranchise();re
 function setDefenseTactic(tactic){season.defenseTactic=tactic;saveFranchise();renderPreparation();}
 
 
+
+function leagueRecords(){
+ const teams=['Portland Wolves',...new Set(seasonOpponents.filter(Boolean))];
+ season.leagueRecords=season.leagueRecords||{};
+ teams.forEach(name=>{if(!season.leagueRecords[name])season.leagueRecords[name]={wins:0,losses:0,ties:0};});
+ return teams.map(name=>({name,...season.leagueRecords[name]})).sort((a,b)=>b.wins-a.wins||a.losses-b.losses);
+}
+function simulateLeagueWeek(opponentName,userWon,userScore,userAllowed){
+ const records=season.leagueRecords||(season.leagueRecords={});
+ const teams=[...new Set(seasonOpponents.filter(Boolean))].filter(n=>n!==opponentName);
+ teams.forEach(name=>{records[name]=records[name]||{wins:0,losses:0,ties:0};if(Math.random()<.5)records[name].wins++;else records[name].losses++;});
+ if(opponentName){records[opponentName]=records[opponentName]||{wins:0,losses:0,ties:0};if(userWon)records[opponentName].losses++;else if(userScore===userAllowed)records[opponentName].ties++;else records[opponentName].wins++;}
+ records['Portland Wolves']=records['Portland Wolves']||{wins:0,losses:0,ties:0};
+ if(opponentName){if(userWon)records['Portland Wolves'].wins++;else if(userScore===userAllowed)records['Portland Wolves'].ties++;else records['Portland Wolves'].losses++;}
+}
+function renderLeague(){
+ const root=document.getElementById('leagueStandings');if(!root)return;
+ const rows=leagueRecords();
+ root.innerHTML='<div class="panel"><div class="eyebrow">CLASIFICACIÓN · SEASON '+(season.seasonNumber||1)+'</div>'+rows.map((t,i)=>'<div class="week"><span>'+(i+1)+'. '+t.name+'</span><b class="tag">'+t.wins+'–'+t.losses+(t.ties?'–'+t.ties:'')+'</b></div>').join('')+'</div>';
+}
+function showSeasonAwards(){
+ const stats=season.playerStats||{};
+ const entries=players.map(p=>({player:p,stats:stats[p.name]||{}}));
+ const offense=x=>(x.stats.passingYards||0)+(x.stats.rushingYards||0)+(x.stats.receivingYards||0)+(x.stats.passingTD||0)*20+(x.stats.rushingTD||0)*20+(x.stats.receivingTD||0)*20;
+ const defense=x=>(x.stats.tackles||0)+(x.stats.sacks||0)*5+(x.stats.passDeflections||0)*3;
+ const mvp=[...entries].sort((a,b)=>offense(b)+defense(b)-offense(a)-defense(a))[0];
+ const op=[...entries].sort((a,b)=>offense(b)-offense(a))[0];
+ const dp=[...entries].sort((a,b)=>defense(b)-defense(a))[0];
+ const rookies=entries.filter(x=>x.player.rookie);
+ const roty=rookies.sort((a,b)=>offense(b)+defense(b)-offense(a)-defense(a))[0];
+ const awards=[['MVP',mvp],['Jugador ofensivo del año',op],['Jugador defensivo del año',dp],['Rookie of the Year',roty]];
+ season.awards=awards.map(([name,x])=>({name,player:x?x.player.name:'Sin ganador'}));
+ document.getElementById('awardWinners').innerHTML=awards.map(([name,x])=>'<div class="panel"><div class="eyebrow">'+name+'</div><h2>'+(x?x.player.name:'Sin ganador')+'</h2><p class="muted">'+(x?x.player.pos+' · GRL '+x.player.ovr:'No hay candidatos')+'</p></div>').join('');
+ document.getElementById('awardRecord').textContent=season.wins+'–'+season.losses+(season.ties?'–'+season.ties:'');
+ document.getElementById('awardSummary').textContent='Temporada '+season.seasonNumber+'. '+(season.champion?'Campeones de liga.':'La temporada regular ha terminado. ¡A por los playoffs!');
+ document.getElementById('seasonLeaders').innerHTML='<p class="muted">Los premios se calculan a partir de las estadísticas acumuladas de la temporada.</p>';
+ show('awards');
+}
+
 function runPlayoffs(){
  if(season.week<=18){document.getElementById('playoffSummary').textContent='Completa primero los 17 partidos de temporada regular y la semana de descanso.';return;}
  if(season.playoffsComplete){document.getElementById('playoffSummary').textContent=season.playoffSummary||'Playoffs ya disputados.';document.getElementById('offseasonButton').disabled=false;return;}
