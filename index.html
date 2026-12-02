@@ -428,7 +428,7 @@ function play(type){
  if(type==='run'){addMatchStat(rb,'rushingYards',yards);addMatchStat(ol,'runBlocks',1);if(yards>0)addMatchStat(rb,'rushingAttempts',1);}
  else{addMatchStat(qb,'passingYards',yards);if(yards>0){addMatchStat(qb,'completions',1);addMatchStat(wr,'receptions',1);addMatchStat(wr,'receivingYards',yards);}}
  if(yards<0)field=Math.max(0,field+yards);else field=Math.min(100,field+yards);
- if(field>=100&&!gameOver){score+=7;matchStats.touchdowns++;if(type==='run'){addMatchStat(rb,'rushingTD',1);}else{addMatchStat(qb,'passingTD',1);addMatchStat(wr,'receivingTD',1);}message='¡TOUCHDOWN PORTLAND! '+option.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
+ if(field>=100){score+=7;matchStats.touchdowns++;if(type==='run'){addMatchStat(rb,'rushingTD',1);}else{addMatchStat(qb,'passingTD',1);addMatchStat(wr,'receivingTD',1);}message='¡TOUCHDOWN PORTLAND! '+option.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}else{down++;toGo=Math.max(1,toGo-yards);}
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: Seattle prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
@@ -488,12 +488,14 @@ function specialTeams(choice){
    message='Punt: alejas el balón y obligas a Seattle a empezar más atrás.';
  }
  advanceClock(120+Math.floor(Math.random()*91));
- const rival=getOpponentProfile();const difficulty=opponentDifficulty();const result=Math.random();
- const points=result<Math.max(.06,.12+difficulty+(rival&&rival.offense==='pass'?.035:0))?7:result<Math.max(.18,.32+difficulty*.7)?3:0;
- opponent+=points;
- if(points===7)message+=' '+(rival?currentOpponent():'El rival')+' responde con touchdown.';
- else if(points===3)message+=' '+(rival?currentOpponent():'El rival')+' consigue un field goal.';
- else message+=' La defensa de Portland evita que anoten.';
+ if(!gameOver){
+  const rival=getOpponentProfile();const difficulty=opponentDifficulty();const result=Math.random();
+  const points=result<Math.max(.06,.12+difficulty+(rival&&rival.offense==='pass'?.035:0))?7:result<Math.max(.18,.32+difficulty*.7)?3:0;
+  opponent+=points;
+  if(points===7)message+=' '+(rival?currentOpponent():'El rival')+' responde con touchdown.';
+  else if(points===3)message+=' '+(rival?currentOpponent():'El rival')+' consigue un field goal.';
+  else message+=' La defensa de Portland evita que anoten.';
+ }
  down=1;toGo=10;field=choice==='punt'?18:25;
  if(clock===0 || quarter===4 && gameOver){gameOver=true;message+=' Final del partido.';}
  paintRoster();paintGame();
