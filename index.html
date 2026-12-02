@@ -453,7 +453,7 @@ function specialTeams(choice){
  if(choice==='fieldgoal'){
    const distance=117-field;
    const [kicker]=activePlayersForPositions(['K']);
-   const chance=Math.max(0.35,Math.min(0.95,0.96-(distance-20)*0.012+(kicker.energy-70)*0.002));
+   const accuracy=averageSkill(kicker,['accuracy','power']);const chance=Math.max(0.22,Math.min(0.97,0.91-(distance-20)*0.011+(accuracy-75)*0.004+(kicker.energy-70)*0.0025));
    advanceClock(7);
    if(!kicker.emergency){kicker.energy=Math.max(20,kicker.energy-2);if(maybeInjure(kicker))message+=' ALERTA MÉDICA: '+kicker.name+' se ha lesionado.';}
    if(Math.random()<chance){score+=3;addMatchStat(kicker,'fieldGoals',1);addMatchStat(kicker,'points',3);message='¡FIELD GOAL! '+distance+' yardas. Los Wolves suman 3 puntos.';}
