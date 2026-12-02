@@ -91,13 +91,13 @@ function finishWeek(){
   season.results.push({week:season.week,opponent:op,score:score+'-'+opponent,result});
  }
  season.week++;
+ saveFranchise();paintSeason();
  if(season.week>18){
   document.getElementById('finalTitle').textContent='¡Temporada regular completada!';
   document.getElementById('advanceSeasonButton').textContent='TEMPORADA FINALIZADA';
   document.getElementById('advanceSeasonButton').disabled=true;
   return;
  }
- saveFranchise();paintSeason();
  if(!currentOpponent()){
   document.getElementById('feedback').textContent='BYE WEEK: tus jugadores recuperan energía. La semana de descanso queda registrada.';
   players.forEach(p=>p.energy=Math.min(100,p.energy+18));
