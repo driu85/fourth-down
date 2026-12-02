@@ -237,7 +237,7 @@ function applyTrainingToPlayer(p,skill,config){
   p.experience=(p.experience||0)+1;
   if(p.experience%4===0)p.ovr=Math.min(cap,(p.ovr||70)+1);
  }
- p.energy=Math.max(20,Math.min(100,p.energy-config.energy));
+ p.energy=Math.max(20,Math.min(100,p.energy+config.energy));
 }
 function trainUnit(pos,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
