@@ -144,7 +144,6 @@ function finishWeek(){
  if(!currentOpponent()){
   document.getElementById('feedback').textContent='BYE WEEK: tus jugadores recuperan energía. La semana de descanso queda registrada.';
   players.forEach(p=>p.energy=Math.min(100,p.energy+18));
-  simulateLeagueWeek(null,false,0,0);
   paintRoster();
   season.week++;
   saveFranchise();paintSeason();
@@ -1023,7 +1022,7 @@ function startNewSeason(){
  const report=[];players.forEach(p=>{const s=(season.playerStats||{})[p.name]||{};const production=(s.passingTD||0)*2+(s.rushingTD||0)*2+(s.receivingTD||0)*2+(s.sacks||0)*2+(s.tackles||0)*.15+(s.receivingYards||0)/180+(s.passingYards||0)/450+(s.rushingYards||0)/180;const gain=Math.min(5,Math.max(1,Math.floor(1+production/8)+(p.rookie?1:0)));const old=p.ovr||75;p.ovr=Math.min(99,old+gain);p.experience=(p.experience||0)+1;p.rookie=false;const keys=Object.keys(p.skills||{});if(keys.length){const focus=keys.sort((a,b)=>(p.skills[b]||0)-(p.skills[a]||0))[0];p.skills[focus]=Math.min(99,(p.skills[focus]||0)+Math.max(1,Math.ceil(gain/2)));}report.push({name:p.name,gain:p.ovr-old});});
  season.history=season.history||[];season.history.push({season:season.seasonNumber||1,record:season.wins+'-'+season.losses+(season.ties?'-'+season.ties:''),champion:season.playoffs.champion,awards:season.awards||{}});
  const champion=season.playoffs.champion,year=(season.seasonNumber||1)+1;teamMorale=70;season={seasonNumber:year,week:1,wins:0,losses:0,ties:0,results:[],history:season.history,morale:70,seenEvents:[],playerStats:{},awards:null,league:{}};
- players.forEach(p=>p.energy=100);document.getElementById('developmentReport').innerHTML='<div class="panel"><h2>Fin de temporada</h2><p>Campeón: <b>'+champion+'</b>. Comienza la temporada '+year+'.</p>'+report.map(x=>'<div class="player"><b>'+x.name+'</b><span class="pill">GRL +'+x.gain+'</span></div>').join('')+'</div>';document.getElementById('offseasonButton').disabled=true;document.getElementById('offseasonButton').textContent='TEMPORADA '+year+' INICIADA';
+ players.forEach(p=>p.energy=100);document.getElementById('playoffButton').disabled=false;document.getElementById('playoffButton').textContent='SIMULAR PLAYOFFS';document.getElementById('playoffSummary').textContent='La postemporada se desbloquea al completar la temporada regular.';document.getElementById('developmentReport').innerHTML='<div class="panel"><h2>Fin de temporada</h2><p>Campeón: <b>'+champion+'</b>. Comienza la temporada '+year+'.</p>'+report.map(x=>'<div class="player"><b>'+x.name+'</b><span class="pill">GRL +'+x.gain+'</span></div>').join('')+'</div>';document.getElementById('offseasonButton').disabled=true;document.getElementById('offseasonButton').textContent='TEMPORADA '+year+' INICIADA';
  saveFranchise();paintRoster();paintSeason();renderLeague();
 }
 function showSeasonAwards(){
