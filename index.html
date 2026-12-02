@@ -133,7 +133,7 @@ function finishWeek(){
  }
  resetGame(true);
  document.getElementById('feedback').textContent='Nueva semana. Prepara el siguiente partido, Coach.';
- show('home');
+ queueFranchiseEvent();
 }
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
 let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;
