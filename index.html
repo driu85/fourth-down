@@ -832,7 +832,9 @@ function defend(strategy){
  const pressure= strategy==='pressure';
  const defensiveSkill=pressure?tackle:coverage;
  const defensiveTactic=season.defenseTactic||'balanced';
+ const defensiveBond=(season.bonds||[]).find(b=>[lb.name,cb.name].includes(b.a)&&[lb.name,cb.name].includes(b.b));
  let stopChance=.31+(defensiveSkill-75)*.004+(energy-70)*.0025;
+ stopChance+=defensiveBond?(defensiveBond.level||1)*.007:0;
  stopChance+=pressure?.07:-.015;
  if(quarter===4&&score>opponent&&clock<=480)stopChance+=.035;
  if(defensiveTactic===strategy)stopChance+=.065;
