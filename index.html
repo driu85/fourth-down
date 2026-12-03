@@ -542,7 +542,24 @@ function play(type){
   if(/nieve|frío intenso/i.test(rival.weather)&&type==='run'){venueEffect+=.018;venueNote=' · El terreno frío complica la carrera';}
   if(/humedad alta|calor/i.test(rival.weather)){venueEffect+=.012;venueNote=' · El calor exige más al equipo';}
  }
- const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus+venueEffect));
+ let momentNote='',momentSwing=0;
+ if(Math.random()<.14){
+  const moments=type==='run'?[
+   ['La línea ofensiva abre un hueco justo a tiempo.',-.045],
+   ['El linebacker rival lee la carrera antes del snap.',.045],
+   ['La grada ruge y Portland responde con energía.',-.025]
+  ]:type==='deep'?[
+   ['El quarterback detecta la cobertura y ajusta el lanzamiento.',-.04],
+   ['La presión rival obliga a soltar el balón antes de tiempo.',.045],
+   ['El receptor encuentra un pequeño espacio entre defensores.',-.025]
+  ]:[
+   ['El QB cambia la protección en el último instante.',-.04],
+   ['La secundaria rival anticipa la ruta.',.04],
+   ['Una ruta precisa deja al receptor en buena posición.',-.025]
+  ];
+  const moment=moments[Math.floor(Math.random()*moments.length)];momentNote=moment[0];momentSwing=moment[1];
+ }
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus+venueEffect+momentSwing));
  matchStats.plays++;
  let yards=0,message='';
  if(Math.random()<failureChance){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':'Pase incompleto. La presión o la cobertura impiden completar el pase.';}
@@ -560,7 +577,8 @@ function play(type){
  if(yards<0)field=Math.max(0,field+yards);else field=Math.min(100,field+yards);
  if(field>=100){score+=7;matchStats.touchdowns++;if(type==='run'){addMatchStat(rb,'rushingTD',1);}else{addMatchStat(qb,'passingTD',1);addMatchStat(wr,'receivingTD',1);}message='¡TOUCHDOWN PORTLAND! '+option.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}else{down++;toGo=Math.max(1,toGo-yards);}
- if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: Seattle prepara su ataque. Elige cómo defender.';}
+ if(momentNote)message+=' '+momentNote;
+ if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
  document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
