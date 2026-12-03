@@ -384,7 +384,7 @@ function startNewSeason(){
   }
   p.experience=0;p.energy=100;p.injury=null;p.recentlyRecovered=0;
   if(p.id&&Number.isFinite(p.contractYears)&&p.contractYears<90)p.contractYears=Math.max(0,p.contractYears-1);if(p.id&&signedContracts[p.id])signedContracts[p.id].years=p.contractYears;
-  if(p.id&&Number.isFinite(p.contractYears)&&p.contractYears===0){report.expired=report.expired||[];report.expired.push(p.name);const deal=signedContracts[p.id]||{},salary=deal.salary||p.salary||1;if(!marketPool.some(m=>m.id===p.id))marketPool.push({id:p.id,name:p.name,pos:p.pos,age:p.age,energy:100,cost:Math.max(.5,Math.round(salary*.8*10)/10),salary,years:2,ovr:p.ovr,desc:'Agente libre · contrato anterior finalizado',skills:p.skills,generatedFreeAgent:true});signedIds=signedIds.filter(id=>id!==p.id);delete signedContracts[p.id];}
+  if(p.id&&Number.isFinite(p.contractYears)&&p.contractYears===0){report.expired=report.expired||[];report.expired.push(p.name+' queda libre');const deal=signedContracts[p.id]||{},salary=deal.salary||p.salary||1;if(!marketPool.some(m=>m.id===p.id))marketPool.push({id:p.id,name:p.name,pos:p.pos,age:p.age,energy:100,cost:Math.max(.5,Math.round(salary*.8*10)/10),salary,years:2,ovr:p.ovr,desc:'Agente libre · contrato anterior finalizado',skills:p.skills,generatedFreeAgent:true});signedIds=signedIds.filter(id=>id!==p.id);delete signedContracts[p.id];}
   const retirementAge=profile.retire;
   if(p.age>=retirementAge&&Math.random()<Math.min(.88,.16+(p.age-retirementAge)*.16)){report.retired.push(p.name+' ('+p.pos+', '+p.age+' años)');}
  });
