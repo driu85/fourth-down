@@ -147,22 +147,39 @@ const franchiseEvents=[["PRENSA","Una pregunta incómoda","Un periodista cuestio
 function queuePlayerStory(){
  season.playerStories=Array.isArray(season.playerStories)?season.playerStories:[];
  const stats=matchStats.playerStats||{};
- const candidates=players.map(p=>({p,stats:stats[p.name]||{},score:Object.values(stats[p.name]||{}).reduce((a,v)=>a+(Number(v)||0),0)})).filter(x=>x.score>0||x.p.rookie);
+ const impactOf=st=>(st.passingTD||0)*12+(st.rushingTD||0)*12+(st.receivingTD||0)*12+(st.sacks||0)*7+(st.fieldGoals||0)*4+(st.receptions||0)*1.5+(st.rushingYards||0)*.06+(st.receivingYards||0)*.06+(st.passingYards||0)*.018+(st.tackles||0)*1.2+(st.passDeflections||0)*2+(st.runBlocks||0)*1.5;
+ const candidates=players.map(p=>({p,stats:stats[p.name]||{},score:impactOf(stats[p.name]||{})})).filter(x=>x.score>0||x.p.rookie);
  if(!candidates.length||Math.random()>.42)return false;
  candidates.sort((a,b)=>b.score-a.score);
  const featured=candidates[Math.floor(Math.random()*Math.min(3,candidates.length))];
- const p=featured.p,st=featured.stats;
+ const p=featured.p,st=featured.stats,identity=p.identity&&p.identity.title||'';
+ const rookie=!!p.rookie,veteran=(p.age||0)>=29||(p.experience||0)>=8;
+ const touchdowns=(st.passingTD||0)+(st.rushingTD||0)+(st.receivingTD||0);
+ const yards=(st.passingYards||0)+(st.rushingYards||0)+(st.receivingYards||0);
+ const defensive=(st.sacks||0)>0||(st.tackles||0)>=4||(st.passDeflections||0)>0;
  let title='',story='',effect='';
- if(p.rookie&&(st.touchdowns||st.yards>35)){
-  title='La promesa llama a la puerta';story=p.name+' empieza a hacerse notar. Su actuación ha despertado ilusión en el vestuario y la afición.';p.experience=(p.experience||0)+1;teamMorale=Math.min(100,teamMorale+2);effect='La confianza del rookie crece: +1 experiencia y +2 de moral.';
- }else if(featured.score>=3){
-  title='Un líder dentro del campo';story=p.name+' ha dado un paso al frente en el último encuentro. Sus compañeros empiezan a buscarle en los momentos importantes.';teamMorale=Math.min(100,teamMorale+2);effect='Su influencia refuerza al grupo: +2 de moral.';
- }else if(p.age>=29&&featured.score>0){
-  title='El veterano responde';story=p.name+' demuestra que todavía tiene mucho que aportar. Su experiencia se hace notar en los momentos de presión.';p.experience=(p.experience||0)+1;effect='El veterano suma +1 experiencia.';
+ if(rookie&&(touchdowns>0||yards>=45||featured.score>=5)){
+  title=identity==='Estudioso del juego'?'Un rookie que aprende deprisa':'La promesa empieza a brillar';
+  story=p.name+' está convirtiendo su primera temporada en una declaración de intenciones. '+(identity==='Atleta explosivo'?'Su explosividad ya se nota en cada jugada.':identity==='Obrero incansable'?'Su trabajo diario empieza a dar frutos.':identity==='Competidor'?'Su carácter competitivo ha impresionado a los veteranos.':'El vestuario ve en él a alguien con un futuro especial.');
+  p.experience=(p.experience||0)+1;teamMorale=Math.min(100,teamMorale+2);effect='El rookie gana +1 XP y el equipo +2 de moral.';
+ }else if(touchdowns>=2||featured.score>=12){
+  title=identity==='Competidor feroz'?'Cuando el partido se decide':'Una actuación que deja huella';
+  story=p.name+' ha firmado un encuentro que no pasa desapercibido. '+(identity==='Líder silencioso'?'Sin levantar la voz, ha marcado el camino con su rendimiento.':identity==='Carismático'?'Su energía ha levantado a todo el grupo.':identity==='Profesional ejemplar'?'Su preparación y disciplina han tenido recompensa.':'En los momentos importantes, sus compañeros han podido contar con él.');
+  teamMorale=Math.min(100,teamMorale+2);effect='Su actuación refuerza al vestuario: +2 de moral.';
+ }else if(veteran&&featured.score>0){
+  title=identity==='Mentor'?'El ejemplo de un veterano':'La experiencia cuenta';
+  story=p.name+' sigue siendo una referencia para Portland. '+(identity==='Mentor'?'Después del partido se ha quedado trabajando con los más jóvenes.':identity==='Competidor feroz'?'Su intensidad demuestra que todavía no ha dicho su última palabra.':'Su experiencia y regularidad ayudan al equipo a mantener el rumbo.');
+  p.experience=(p.experience||0)+1;effect='El veterano suma +1 XP.';
+ }else if(defensive){
+  title='Orgullo de la defensa';
+  story=p.name+' ha hecho el trabajo menos vistoso y más necesario. Sus compañeros destacan su entrega y su capacidad para sostener al equipo.';
+  teamMorale=Math.min(100,teamMorale+1);effect='La defensa gana confianza: +1 de moral.';
  }else{
-  title='Un compañero en quien confiar';story=p.name+' está ganándose el respeto del vestuario con su trabajo constante y su compromiso.';teamMorale=Math.min(100,teamMorale+1);effect='El ambiente del equipo mejora: +1 de moral.';
+  title=identity==='Obrero incansable'?'El trabajo que no sale en las estadísticas':identity==='Carismático'?'El ánimo del vestuario':'Un compañero en quien confiar';
+  story=p.name+' sigue construyendo su lugar en Portland. '+(identity==='Obrero incansable'?'Su constancia en los entrenamientos no pasa desapercibida.':identity==='Estudioso del juego'?'Su atención al detalle está ayudando a sus compañeros a preparar mejor cada partido.':identity==='Mentor'?'Ha dedicado tiempo a orientar a los jugadores más jóvenes.':'Su compromiso diario fortalece la unión del grupo.');
+  teamMorale=Math.min(100,teamMorale+1);effect='El ambiente del equipo mejora: +1 de moral.';
  }
- season.playerStories.push({week:Math.max(1,season.week-1),player:p.name,title});
+ season.playerStories.push({week:Math.max(1,season.week-1),player:p.name,title,story});
  if(season.playerStories.length>30)season.playerStories=season.playerStories.slice(-30);
  saveFranchise();paintSeason();
  document.getElementById('eventCategory').textContent='HISTORIA DEL VESTUARIO';
@@ -170,8 +187,9 @@ function queuePlayerStory(){
  document.getElementById('eventTitle').textContent=title;
  document.getElementById('eventStory').textContent=story;
  document.getElementById('eventFeedback').textContent=effect;
- document.getElementById('eventChoices').innerHTML='<button class="primary" onclick="continuePlayerStory()">CONTINUAR →</button>';
- show('events');return true;
+ document.getElementById('eventChoices').innerHTML='<button class="primary" onclick="closeEvent()">CONTINUAR</button>';
+ show('event');
+ return true;
 }
 function continuePlayerStory(){document.getElementById('feedback').textContent='La historia de '+(season.playerStories[season.playerStories.length-1]?.player||'un jugador')+' queda registrada. Prepara la siguiente semana, Coach.';queueFranchiseEvent();}
 function queueFranchiseEvent(){
