@@ -683,12 +683,13 @@ function paintGame(){
  document.getElementById('theirs').textContent=opponent;
  const rivalLabel=document.getElementById('opponentShortName');if(rivalLabel)rivalLabel.textContent=currentOpponent()?currentOpponent().split(' ').slice(-1)[0].toUpperCase():'BYE';
  document.getElementById('downText').textContent=defensePending?'POSESIÓN '+(currentOpponent()||'RIVAL').toUpperCase()+' · ELIGE DEFENSA':down+'º DOWN · '+toGo+' '+(toGo===1?'YARDA':'YARDAS');
- document.getElementById('fieldText').textContent=defensePending?(currentOpponent()||'El rival')+' prepara su ataque. Tu defensa debe responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
+ const rivalInfo=getOpponentProfile();document.getElementById('fieldText').textContent=defensePending?(currentOpponent()||'El rival')+' · '+(rivalInfo?rivalInfo.identity:'Ataque rival')+'. Elige cómo responder.':field>=50?'Balón en campo rival, línea de '+(100-field):'Balón en tu línea de '+field+' yardas';
  document.getElementById('period').textContent=quarter+'.º CUARTO · '+clockText();
  let hint=down===4?(field>=65?'CUARTO DOWN: puedes buscar el touchdown, intentar un field goal o jugártela con una jugada ofensiva.':'CUARTO DOWN: puedes intentar avanzar, chutar a palos o hacer un punt. Si fallas la jugada ofensiva, pierdes la posesión.'):(toGo<=3?'Pocas yardas: carrera o pase corto pueden ser suficientes.':toGo>=8?'Muchas yardas por delante: el pase profundo gana atractivo, pero arriesga más.':'Situación equilibrada: elige según la energía de tus jugadores.');
  if(quarter===4&&score<opponent)hint+=' · Vas por detrás: el equipo aprieta para buscar la remontada.';
  else if(quarter===4&&score>opponent&&clock<=480)hint+=' · Vas por delante: cada segundo cuenta.';
  if(quarter===4&&clock<=120)hint+=' Últimos dos minutos.';
+ const exploitable=opponentWeaknessPlay();if(exploitable)hint+=' · Ventaja táctica: este rival sufre ante '+(exploitable==='run'?'la carrera':exploitable==='short'?'el pase corto':'el pase profundo')+'.';
  document.getElementById('tacticalHint').textContent=hint;
  document.getElementById('fourthOptions').classList.toggle('hidden',down!==4 || gameOver || defensePending);
  document.getElementById('defenseOptions').classList.toggle('hidden',!defensePending || gameOver);
