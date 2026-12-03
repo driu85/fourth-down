@@ -777,12 +777,12 @@ function play(type){
  const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus+venueEffect+momentSwing-comebackBonus));
  matchStats.plays++;
  let yards=0,message='';
- if(Math.random()<failureChance){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':'Pase incompleto. La presión o la cobertura impiden completar el pase.';}
+ if(Math.random()<failureChance){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':type==='deep'?'Pase profundo incompleto. La defensa cierra el espacio y el riesgo no sale bien.':'Pase corto incompleto. La defensa anticipa la ruta.';}
  else{
   const raw=Math.floor(Math.random()*(option.max-option.min+1))+option.min;
   const formFactor=.68+(avgEnergy/100)*.18+(executionSkill/100)*.24;
   yards=raw>0?Math.max(1,Math.round(raw*formFactor)):raw;
-  message=yards>=toGo?'¡Primer down! Has movido las cadenas.':yards>0?'Buena ejecución: avanzas '+yards+' yardas.':'La defensa te detiene.';
+  message=yards>=toGo?'¡Primer down! Has movido las cadenas.':type==='deep'&&yards>=15?'¡Gran pase profundo! Avanzas '+yards+' yardas.':type==='short'?'Pase corto completado: avanzas '+yards+' yardas.':type==='run'&&yards>=6?'¡Buena carrera! Ganas '+yards+' yardas.':yards>0?'Buena ejecución: avanzas '+yards+' yardas.':'La defensa te detiene.';
  }
  involved.forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-(type==='deep'?5:type==='run'?4:3));if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  advanceClock(25+Math.floor(Math.random()*36));
