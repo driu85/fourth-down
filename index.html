@@ -77,6 +77,8 @@ function negotiatePlayer(id){
  const field=document.getElementById('offerSalary_'+id);
  const offer=field?Number(field.value):p.salary;
  if(!Number.isFinite(offer)||offer<=0||offer>salaryCap){document.getElementById('feedback').textContent='Introduce una oferta salarial válida.';return;}
+ if(budget<p.cost){document.getElementById('feedback').textContent='No hay presupuesto suficiente para la prima de fichaje.';return;}
+ if(currentPayroll()+offer>salaryCap){document.getElementById('feedback').textContent='Esa oferta supera el límite salarial disponible.';return;}
  const rival=marketRivalOffers[id];
  const gap=offer/p.salary;
  let chance=gap>=1.2?0.94:gap>=1.1?0.82:gap>=1?0.68:gap>=0.9?0.42:0.18;
