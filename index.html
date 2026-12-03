@@ -846,7 +846,7 @@ function defend(strategy){
  if(defensiveTactic===strategy)stopChance+=.065;
  else if(defensiveTactic!=='balanced')stopChance-=.035;
  const rival=getOpponentProfile();const offenseCounter=rival?rival.offense:'balanced';stopChance-=opponentDifficulty()*.55;if(rival&&defensiveTactic!==rival.defense)stopChance-=.012;
- if((pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'))stopChance-=.035;
+ const correctRead=(pressure&&offenseCounter==='run')||(!pressure&&offenseCounter==='pass');if(correctRead)stopChance+=.025;else if((pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'))stopChance-=.035;
  stopChance=Math.max(.08,Math.min(.72,stopChance));
  advanceClock(130+Math.floor(Math.random()*171));
  const roll=Math.random();let message='';
@@ -858,7 +858,7 @@ function defend(strategy){
  }
  [lb,cb].forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-5);if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  defensePending=false;down=1;toGo=10;field=25;
- paintRoster();paintGame();document.getElementById('feedback').textContent=message+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
+ paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
 }
 function specialTeams(choice){
  if(gameOver || down!==4)return;
