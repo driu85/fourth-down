@@ -290,48 +290,29 @@ const trainingPrograms=[
 function renderPreparation(){
  const root=document.getElementById('trainingPanel');if(!root)return;
  const used=season.trainingWeek===season.week;
- const mode=season.trainingMode||'balanced';
- const modes={technical:{label:'Técnico',detail:'Mejora +2 la habilidad principal · −12 energía'},balanced:{label:'Equilibrado',detail:'Mejora +1 la habilidad principal · −8 energía'},recovery:{label:'Regenerativo',detail:'Recupera 14 puntos de energía · sin mejora técnica'}};
- root.innerHTML='<div class="panel"><div class="eyebrow">ENTRENAMIENTO · WEEK '+season.week+'</div><h2>'+(used?'Sesión semanal completada':'Elige el enfoque de entrenamiento')+'</h2><p class="muted">'+(used?'La plantilla ya ha completado su sesión esta semana.':'Una sesión semanal por jornada. La intensidad afecta a la mejora y al cansancio de los jugadores.')+'</p><div class="eyebrow" style="margin:14px 0 7px">INTENSIDAD</div>'+Object.entries(modes).map(([key,m])=>'<button class="choice" '+(used?'disabled style="opacity:.45"':'style="border-color:'+(mode===key?'var(--lime)':'#ffffff20')+'"')+' onclick="setTrainingMode(\''+key+'\')">'+(mode===key?'✓ ':'')+m.label+'<span style="float:right">'+(key==='technical'?'🔥':key==='balanced'?'⚖️':'💚')+'</span><div class="muted" style="margin-top:4px">'+m.detail+'</div></button>').join('')+'<div class="eyebrow" style="margin:16px 0 7px">UNIDAD A ENTRENAR</div>'+trainingPrograms.map(t=>{const group=players.filter(p=>p.pos===t.pos&&!p.injury);return '<button class="choice" '+(used||!group.length?'disabled style="opacity:.45"':'')+' onclick="trainUnit(\''+t.pos+'\',\''+t.skill+'\')">'+t.emoji+' '+t.label+' · '+t.skillLabel+' <span style="float:right">'+(group.length?group.length+' jugador(es)':'Sin jugadores disponibles')+'</span></button>';}).join('')+'<div class="eyebrow" style="margin:18px 0 7px">DESARROLLO INDIVIDUAL</div><p class="muted">Enfoca la sesión en un jugador concreto para acelerar su progresión. Los rookies con mayor potencial pueden alcanzar una valoración superior.</p>'+players.filter(p=>!p.injury).map(p=>{const t=trainingPrograms.find(x=>x.pos===p.pos);if(!t)return '';const cap=p.potential||Math.min(96,Math.max((p.ovr||70)+4,88));const xp=p.experience||0;const progress=cap<=(p.ovr||70)?4:(Number.isFinite(p.trainingProgress)?p.trainingProgress:(xp%4));const xpLabel=cap<=(p.ovr||70)?'Potencial alcanzado':progress+'/4 XP para +1 GRL';return '<button class="choice" '+(used?'disabled style="opacity:.45"':'')+' onclick="trainPlayer(\''+p.name+'\',\''+t.skill+'\')">'+(p.rookie?'🌟 ':'👤 ')+p.name+' · '+p.pos+' <span style="float:right">GRL '+p.ovr+'/'+cap+'</span><div class="muted">Entrenar '+t.skillLabel.toLowerCase()+' · '+xp+' XP</div><div class="energy" style="width:100%;margin:7px 0 4px"><i style="width:'+(cap<=(p.ovr||70)?100:progress*25)+'%"></i></div><div class="muted">'+xpLabel+'</div></button>';}).join('')+'</div>';
+ root.innerHTML='<div class="panel"><div class="eyebrow">ENTRENAMIENTO · WEEK '+season.week+'</div><h2>'+(used?'Sesión completada':'Elige qué unidad quieres mejorar')+'</h2><p class="muted">'+(used?'La plantilla ya ha entrenado esta semana. Vuelve después del próximo partido.':'Una decisión, un entrenamiento. Toda la unidad seleccionada mejora su habilidad principal y consume un poco de energía.')+'</p><div class="eyebrow" style="margin:14px 0 7px">ELIGE UNA UNIDAD</div>'+trainingPrograms.map(t=>{const group=players.filter(p=>p.pos===t.pos&&!p.injury);return '<button class="choice" '+(used||!group.length?'disabled style="opacity:.45"':'')+' onclick="trainUnit(\''+t.pos+'\',\''+t.skill+'\')">'+t.emoji+' '+t.label+' <span style="float:right">'+(group.length?group.length+' jugador(es)':'No disponible')+'</span><div class="muted">Mejora: '+t.skillLabel+' · +1 habilidad · −5 energía</div></button>';}).join('')+'<p class="muted" style="margin-top:12px">Cada cuatro sesiones de entrenamiento, un jugador puede ganar +1 de valoración general, hasta alcanzar su potencial.</p></div>';
  document.getElementById('offenseTacticStatus').textContent='Plan actual: '+({run:'Juego terrestre',balanced:'Equilibrado',pass:'Ataque aéreo'}[season.offenseTactic||'balanced']);
  document.getElementById('defenseTacticStatus').textContent='Plan actual: '+({pressure:'Presión al quarterback',coverage:'Cobertura',balanced:'Equilibrado'}[season.defenseTactic||'balanced']);
 }
-function setTrainingMode(mode){if(season.trainingWeek===season.week)return;if(!['technical','balanced','recovery'].includes(mode))return;season.trainingMode=mode;saveFranchise();renderPreparation();}
-function applyTrainingToPlayer(p,skill,config){
+function applyTrainingToPlayer(p,skill){
  p.skills=p.skills||{};
- if(config.skill>0){
-  const cap=p.potential||99;
-  p.skills[skill]=Math.min(99,(p.skills[skill]||70)+config.skill+(franchiseUpgrades.training?1:0));
-  p.experience=(p.experience||0)+1;
-  p.trainingProgress=Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience-1)%4);
-  p.trainingProgress++;
-  if(p.trainingProgress>=4){if((p.ovr||70)<cap)p.ovr=Math.min(cap,(p.ovr||70)+1);p.trainingProgress=0;}
- }
- p.energy=Math.max(20,Math.min(100,p.energy+config.energy));
+ const cap=p.potential||99;
+ p.skills[skill]=Math.min(99,(p.skills[skill]||70)+1+(franchiseUpgrades.training?1:0));
+ p.experience=(p.experience||0)+1;
+ p.trainingProgress=Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience-1)%4);
+ p.trainingProgress++;
+ if(p.trainingProgress>=4){if((p.ovr||70)<cap)p.ovr=Math.min(cap,(p.ovr||70)+1);p.trainingProgress=0;}
+ p.energy=Math.max(20,p.energy-5);
 }
 function trainUnit(pos,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
  const group=players.filter(p=>p.pos===pos&&!p.injury);
  if(!group.length)return;
- const mode=season.trainingMode||'balanced';
- const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
- group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill);
-}
-function trainPlayer(name,skill){
- if(season.trainingWeek===season.week){renderPreparation();return;}
- const p=players.find(x=>x.name===name&&!x.injury);if(!p)return;
- const mode=season.trainingMode||'balanced';
- const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
- applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name);
-}
-function completeTraining(config,count,skill,name){
+ group.forEach(p=>applyTrainingToPlayer(p,skill));
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
- const outcome=config.skill>0?(name?'ha mejorado ':'han mejorado ')+({throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'}[skill]||skill):(name?'ha recuperado energía':'han recuperado energía');
- const who=name?' '+name:count+' jugador(es)';
- document.getElementById('trainingPanel').insertAdjacentHTML('beforeend','<p class="tag">✓ Sesión completada: '+config.label+'. '+who+' '+outcome+'.</p>');
+ const label=trainingPrograms.find(t=>t.pos===pos)?.label||pos;
+ document.getElementById('trainingPanel').insertAdjacentHTML('beforeend','<p class="tag">✓ Entrenamiento completado: '+label+'. '+group.length+' jugador(es) han mejorado. ¡Buen trabajo, Coach!</p>');
 }
 function setOffenseTactic(tactic){season.offenseTactic=tactic;saveFranchise();renderPreparation();}
 function setDefenseTactic(tactic){season.defenseTactic=tactic;saveFranchise();renderPreparation();}
