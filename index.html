@@ -71,7 +71,8 @@ function paintRoster(){
    p.pos==='LB'?'PLACAJES '+(s.tackles||0)+' · SACKS '+(s.sacks||0):
    p.pos==='CB'?'PLACAJES '+(s.tackles||0)+' · PASES DEF. '+(s.passDeflections||0):
    p.pos==='K'?'FIELD GOALS '+(s.fieldGoals||0):'BLOQUEOS '+(s.runBlocks||0);
-  return '<div class="player"><div><b>'+p.name+(p.rookie?' · ROOKIE':'')+'</b><div class="muted">'+p.pos+' · GRL '+(p.ovr||75)+(p.potential?' / POT. '+p.potential:'')+' · '+(p.age||25)+' años</div><div class="muted">DESARROLLO · '+(p.experience||0)+' XP esta temporada · '+(Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience||0)%4))+'/4 progreso hacia +1 GRL</div><div class="muted">'+Object.entries(p.skills||{}).map(([k,v])=>k.toUpperCase()+' '+v).join(' · ')+'</div><div class="muted">TEMPORADA: '+line+'</div><div class="muted">RASGO · '+p.trait.name+' — '+p.trait.effect+'</div><div class="muted">'+(p.id?'Contrato: '+(p.contractYears||0)+' años restantes':'Contrato de franquicia')+'</div>'+(p.injury?'<div class="muted" style="color:#ff9b72">LESIONADO · '+p.injury.name+' · '+p.injury.weeks+' sem.</div>':p.recentlyRecovered?'<div class="muted">RECIÉN RECUPERADO · riesgo de recaída</div>':'')+(p.id&&p.contractYears<=1?'<button class="secondary" onclick="renewPlayerContract(\''+p.id+'\')">RENOVAR 2 AÑOS</button>':p.id?'<div class="muted">Renovación disponible al quedar 1 año de contrato</div>':'')+'</div><div style="text-align:right"><b>'+p.energy+'%</b><div class="energy"><i style="width:'+p.energy+'%"></i></div></div></div>';
+  const rep=season.reputation&&season.reputation[p.name]||0;const repLabel=rep>=70?'ESTRELLA':rep>=40?'REFERENTE':rep>=15?'EN ASCENSO':'POR DEMOSTRAR';
+  return '<div class="player"><div><b>'+p.name+(p.rookie?' · ROOKIE':'')+'</b><div class="muted">'+p.pos+' · GRL '+(p.ovr||75)+(p.potential?' / POT. '+p.potential:'')+' · '+(p.age||25)+' años</div><div class="muted">REPUTACIÓN · '+rep+'/100 · '+repLabel+'</div><div class="muted">DESARROLLO · '+(p.experience||0)+' XP esta temporada · '+(Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience||0)%4))+'/4 progreso hacia +1 GRL</div><div class="muted">'+Object.entries(p.skills||{}).map(([k,v])=>k.toUpperCase()+' '+v).join(' · ')+'</div><div class="muted">TEMPORADA: '+line+'</div><div class="muted">RASGO · '+p.trait.name+' — '+p.trait.effect+'</div><div class="muted">'+(p.id?'Contrato: '+(p.contractYears||0)+' años restantes':'Contrato de franquicia')+'</div>'+(p.injury?'<div class="muted" style="color:#ff9b72">LESIONADO · '+p.injury.name+' · '+p.injury.weeks+' sem.</div>':p.recentlyRecovered?'<div class="muted">RECIÉN RECUPERADO · riesgo de recaída</div>':'')+(p.id&&p.contractYears<=1?'<button class="secondary" onclick="renewPlayerContract(\''+p.id+'\')">RENOVAR 2 AÑOS</button>':p.id?'<div class="muted">Renovación disponible al quedar 1 año de contrato</div>':'')+'</div><div style="text-align:right"><b>'+p.energy+'%</b><div class="energy"><i style="width:'+p.energy+'%"></i></div></div></div>';
  }).join('');
  paintChemistry();
 }
@@ -241,11 +242,20 @@ function draftPlayer(id){
 function showDraft(){renderDraft();show('draft');}
 
 function addMatchStat(player,key,value){if(!player||!value)return;matchStats.playerStats[player.name]=matchStats.playerStats[player.name]||{};matchStats.playerStats[player.name][key]=(matchStats.playerStats[player.name][key]||0)+value;}
+function updatePlayerReputation(){
+ season.reputation=season.reputation||{};
+ Object.entries(matchStats.playerStats||{}).forEach(([name,st])=>{
+  const impact=(st.passingTD||0)*12+(st.rushingTD||0)*12+(st.receivingTD||0)*12+(st.sacks||0)*7+(st.fieldGoals||0)*4+(st.receptions||0)*1.5+(st.rushingYards||0)*.06+(st.receivingYards||0)*.06+(st.passingYards||0)*.018+(st.tackles||0)*1.2+(st.passDeflections||0)*2;
+  const gain=Math.max(0,Math.min(8,Math.round(impact/4)));
+  if(gain>0)season.reputation[name]=Math.min(100,(season.reputation[name]||0)+gain);
+ });
+}
 function finishWeek(){
  if(!gameOver)return;
  season.playerStats=season.playerStats||{};
  Object.entries(matchStats.playerStats||{}).forEach(([name,stats])=>{season.playerStats[name]=season.playerStats[name]||{};Object.entries(stats).forEach(([key,value])=>season.playerStats[name][key]=(season.playerStats[name][key]||0)+value);});
  updateChemistry(matchStats.playerStats||{});
+ updatePlayerReputation();
  const op=currentOpponent();
  if(op){
   const result=score>opponent?'W':score<opponent?'L':'T';
