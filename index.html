@@ -305,7 +305,7 @@ function paintSchedule(){
  el.innerHTML=seasonOpponents.map((op,i)=>{
   const week=i+1,done=season.results.find(x=>x.week===week),bye=!op;
   const profile=op?opponentProfiles[op]:null;
-  const status=bye?'BYE WEEK':done?(done.result==='W'?'VICTORIA':done.result==='L'?'DERROTA':'EMPATE')+' · '+done.score:'vs '+op+(profile?' · GRL '+profile.rating:'');
+  const status=bye?'BYE WEEK':done?(done.result==='W'?'VICTORIA':done.result==='L'?'DERROTA':'EMPATE')+' · '+done.score:'vs '+op+(profile?' · GRL '+profile.rating+' · '+opponentChallengeLabel(profile.rating):'');
   const current=week===season.week&&!done;
   return '<div class="week"><span>WEEK '+week+(current?' · <b class="tag">ACTUAL</b>':'')+'</span><span class="tag">'+status+'</span></div>';
  }).join('');
