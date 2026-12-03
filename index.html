@@ -85,7 +85,7 @@ function renewPlayerContract(id){
  const p=players.find(x=>x.id===id),deal=signedContracts[id];if(!p||!deal)return;
  const payroll=currentPayroll();
  const renewalCost=Math.round(deal.salary*0.8*10)/10;
- if(budget<renewalCost||payroll+deal.salary>salaryCap){document.getElementById('feedback').textContent='No hay presupuesto suficiente para renovar este contrato.';return;}
+ if(budget<renewalCost||payroll>salaryCap){document.getElementById('feedback').textContent='No hay presupuesto suficiente para renovar este contrato.';return;}
  budget=Math.round((budget-renewalCost)*10)/10;deal.years+=2;p.contractYears=deal.years;saveFranchise();paintRoster();paintMarket();document.getElementById('feedback').textContent=p.name+' renueva por dos temporadas más.';
 }
 function signPlayer(id){
