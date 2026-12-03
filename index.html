@@ -129,9 +129,19 @@ function paintMarket(){
  document.getElementById('payrollValue').textContent='$'+payroll.toFixed(1).replace('.',',')+' M';
  document.getElementById('capValue').textContent='$'+salaryCap.toFixed(1).replace('.',',')+' M';
  document.getElementById('capRoom').textContent='$'+Math.max(0,salaryCap-payroll).toFixed(1).replace('.',',')+' M';
- document.getElementById('marketPlayers').innerHTML=marketPool.map(p=>{
+ const positionKey=pos=>pos==='OL · unidad'?'OL':pos;
+ const rosterCounts=players.reduce((acc,p)=>{const k=positionKey(p.pos);acc[k]=(acc[k]||0)+1;return acc;},{});
+ const marketRank=p=>{
+  const count=rosterCounts[positionKey(p.pos)]||0;
+  const need=count===0?12:count===1?6:count===2?2:0;
+  return need+p.ovr*.08-p.salary*.35;
+ };
+ const ordered=[...marketPool].sort((a,b)=>marketRank(b)-marketRank(a));
+ document.getElementById('marketPlayers').innerHTML=ordered.map(p=>{
   const signed=signedIds.includes(p.id), affordable=budget>=p.cost, capOk=payroll+p.salary<=salaryCap;
-  return '<div class="panel"><div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · Valoración '+p.ovr+'</div></div><span class="pill">'+p.energy+'% energía</span></div><p class="muted">'+p.desc+'</p><div class="matchfoot"><div>Fichaje<b>$'+p.cost.toFixed(1)+' M</b></div><div>Salario anual<b>$'+p.salary.toFixed(1)+' M</b></div><div>Contrato<b>'+p.years+' temporadas</b></div></div><div class="muted">Disponibilidad: '+(signed?'FICHADO':'Agente libre')+'</div><button class="primary" '+(signed||!affordable||!capOk?'disabled style="opacity:.45"':'')+' onclick="signPlayer(&quot;'+p.id+'&quot;)">'+(signed?'INCORPORADO':!affordable?'PRESUPUESTO INSUFICIENTE':!capOk?'LÍMITE SALARIAL ALCANZADO':'FICHAR JUGADOR')+'</button></div>';
+  const count=rosterCounts[positionKey(p.pos)]||0;
+  const fit=count===0?'Necesidad prioritaria':count===1?'Buena opción de rotación':'Refuerzo de profundidad';
+  return '<div class="panel"><div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · Valoración '+p.ovr+' · '+p.age+' años</div></div><span class="pill">'+p.energy+'% energía</span></div><p class="muted">'+p.desc+'</p><div class="muted"><b>'+fit+'</b> · '+(count===0?'Sin jugadores en esta posición':count+' jugador(es) en plantilla')+'</div><div class="matchfoot"><div>Fichaje<b>$'+p.cost.toFixed(1)+' M</b></div><div>Salario anual<b>$'+p.salary.toFixed(1)+' M</b></div><div>Contrato<b>'+p.years+' temporadas</b></div></div><div class="muted">Disponibilidad: '+(signed?'FICHADO':'Agente libre')+'</div><button class="primary" '+(signed||!affordable||!capOk?'disabled style="opacity:.45"':'')+' onclick="signPlayer(&quot;'+p.id+'&quot;)">'+(signed?'INCORPORADO':!affordable?'PRESUPUESTO INSUFICIENTE':!capOk?'LÍMITE SALARIAL ALCANZADO':'FICHAR JUGADOR')+'</button></div>';
  }).join('');
 }
 function renewPlayerContract(id){
