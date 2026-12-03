@@ -15709,7 +15709,7 @@ paintSeason();
 function settleWeeklyFinances(result,opponentName){
  const f=financeState(),payroll=currentPayroll(),weeklyPayroll=payroll/18;
  const gateRevenue=opponentName?(.82+Math.max(0,teamMorale-60)*.006):0;
- const performanceBonus=result==='W'?.32:result==='T'?.16:.08;
+ const performanceBonus=result==='W'?.32:result==='T'?.16:result==='BYE'?0:.08;
  const sponsor=(season.week===5||season.week===10||season.week===15)?0.55:0;
  const income=gateRevenue+performanceBonus+sponsor;
  const expenses=weeklyPayroll+.18;
