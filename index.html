@@ -79,9 +79,9 @@ function ensureChemistry(){season.bonds=Array.isArray(season.bonds)?season.bonds
 function paintChemistry(){ensureChemistry();const root=document.getElementById('chemistryPanel');if(!root)return;root.innerHTML='<div class="eyebrow">QUÍMICA DEL VESTUARIO</div><h2 style="margin-top:5px">Conexiones del equipo</h2>'+(season.bonds.length?season.bonds.map(b=>'<div class="week"><div><b>'+b.a+' + '+b.b+'</b><div class="muted">'+(b.type==='QB-WR'?'Conexión de pase':b.type==='RB-OL · unidad'?'Coordinación terrestre':'Comunicación defensiva')+'</div><div class="energy" style="width:130px"><i style="width:'+((b.level-1)*50+(b.xp/3)*50)+'%"></i></div></div><div style="text-align:right"><b>NIVEL '+b.level+'</b><div class="muted">'+(b.level>=3?'Conexión máxima':b.xp+'/3 partidos juntos')+'</div></div></div>').join(''):'<p class="muted">Aún no hay suficientes jugadores para formar conexiones.</p>')+'<p class="muted">Las parejas mejoran jugando juntas. Una buena conexión aporta una pequeña ventaja en el campo.</p>';}
 function updateChemistry(stats){ensureChemistry();let news=[];season.bonds.forEach(b=>{if(stats&&stats[b.a]&&stats[b.b]&&Object.values(stats[b.a]).some(v=>v>0)&&Object.values(stats[b.b]).some(v=>v>0)){b.xp=(b.xp||0)+1;if(b.xp>=3&&b.level<3){b.level++;b.xp=0;news.push(b.a+' y '+b.b+' han mejorado su conexión (nivel '+b.level+').');}}});if(news.length){season.chemistryNews=news.join(' ');teamMorale=Math.min(100,teamMorale+1);}}
 function paintRoster(){
- const stats=season.playerStats||{};
+ const stats=season.playerStats||{},career=season.careerStats||{};
  document.getElementById('players').innerHTML=players.map(p=>{
-  const s=stats[p.name]||{};
+  const s=stats[p.name]||{},c=career[p.name]||{};
   const line=p.pos==='QB'?'PASE '+(s.passingYards||0)+' yd · '+(s.passingTD||0)+' TD':
    p.pos==='RB'?'CARRERA '+(s.rushingYards||0)+' yd · '+(s.rushingTD||0)+' TD':
    p.pos==='WR'?'RECEPCIONES '+(s.receptions||0)+' · '+(s.receivingYards||0)+' yd':
@@ -89,7 +89,7 @@ function paintRoster(){
    p.pos==='CB'?'PLACAJES '+(s.tackles||0)+' · PASES DEF. '+(s.passDeflections||0):
    p.pos==='K'?'FIELD GOALS '+(s.fieldGoals||0):'BLOQUEOS '+(s.runBlocks||0);
   const rep=season.reputation&&season.reputation[p.name]||0;const repLabel=rep>=70?'ESTRELLA':rep>=40?'REFERENTE':rep>=15?'EN ASCENSO':'POR DEMOSTRAR';
-  return '<div class="player"><div><b>'+p.name+(p.rookie?' · ROOKIE':'')+'</b><div class="muted">'+p.pos+' · GRL '+(p.ovr||75)+(p.potential?' / POT. '+p.potential:'')+' · '+(p.age||25)+' años</div><div class="muted">REPUTACIÓN · '+rep+'/100 · '+repLabel+'</div><div class="muted">DESARROLLO · '+(p.experience||0)+' XP esta temporada · '+(Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience||0)%4))+'/4 progreso hacia +1 GRL</div><div class="muted">'+Object.entries(p.skills||{}).map(([k,v])=>k.toUpperCase()+' '+v).join(' · ')+'</div><div class="muted">TEMPORADA: '+line+'</div><div class="muted">RASGO · '+p.trait.name+' — '+p.trait.effect+'</div><div class="muted">'+(p.id?'Contrato: '+(p.contractYears||0)+' años restantes':'Contrato de franquicia')+'</div>'+(p.injury?'<div class="muted" style="color:#ff9b72">LESIONADO · '+p.injury.name+' · '+p.injury.weeks+' sem.</div>':p.recentlyRecovered?'<div class="muted">RECIÉN RECUPERADO · riesgo de recaída</div>':'')+(p.id&&p.contractYears<=1?'<button class="secondary" onclick="renewPlayerContract(\''+p.id+'\')">RENOVAR 2 AÑOS</button>':p.id?'<div class="muted">Renovación disponible al quedar 1 año de contrato</div>':'')+'</div><div style="text-align:right"><b>'+p.energy+'%</b><div class="energy"><i style="width:'+p.energy+'%"></i></div></div></div>';
+  return '<div class="player"><div><b>'+p.name+(p.rookie?' · ROOKIE':'')+'</b><div class="muted">'+p.pos+' · GRL '+(p.ovr||75)+(p.potential?' / POT. '+p.potential:'')+' · '+(p.age||25)+' años</div><div class="muted">REPUTACIÓN · '+rep+'/100 · '+repLabel+'</div><div class="muted">DESARROLLO · '+(p.experience||0)+' XP esta temporada · '+(Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience||0)%4))+'/4 progreso hacia +1 GRL</div><div class="muted">'+Object.entries(p.skills||{}).map(([k,v])=>k.toUpperCase()+' '+v).join(' · ')+'</div><div class="muted">TEMPORADA: '+line+'</div><div class="muted">CARRERA · '+(c.games||0)+' partidos · '+(p.pos==='QB'?'PASE '+(c.passingYards||0)+' yd · '+(c.passingTD||0)+' TD':p.pos==='RB'?'CARRERA '+(c.rushingYards||0)+' yd · '+(c.rushingTD||0)+' TD':p.pos==='WR'?'REC '+(c.receptions||0)+' · '+(c.receivingYards||0)+' yd':p.pos==='LB'?'PLACAJES '+(c.tackles||0)+' · SACKS '+(c.sacks||0):p.pos==='CB'?'PLACAJES '+(c.tackles||0)+' · PASES DEF. '+(c.passDeflections||0):p.pos==='K'?'FIELD GOALS '+(c.fieldGoals||0):'BLOQUEOS '+(c.runBlocks||0))+'</div><div class="muted">RASGO · '+p.trait.name+' — '+p.trait.effect+'</div><div class="muted">'+(p.id?'Contrato: '+(p.contractYears||0)+' años restantes':'Contrato de franquicia')+'</div>'+(p.injury?'<div class="muted" style="color:#ff9b72">LESIONADO · '+p.injury.name+' · '+p.injury.weeks+' sem.</div>':p.recentlyRecovered?'<div class="muted">RECIÉN RECUPERADO · riesgo de recaída</div>':'')+(p.id&&p.contractYears<=1?'<button class="secondary" onclick="renewPlayerContract(\''+p.id+'\')">RENOVAR 2 AÑOS</button>':p.id?'<div class="muted">Renovación disponible al quedar 1 año de contrato</div>':'')+'</div><div style="text-align:right"><b>'+p.energy+'%</b><div class="energy"><i style="width:'+p.energy+'%"></i></div></div></div>';
  }).join('');
  paintChemistry();
 }
@@ -273,7 +273,7 @@ function updatePlayerReputation(){
 function finishWeek(){
  if(!gameOver)return;
  season.playerStats=season.playerStats||{};
- Object.entries(matchStats.playerStats||{}).forEach(([name,stats])=>{season.playerStats[name]=season.playerStats[name]||{};Object.entries(stats).forEach(([key,value])=>season.playerStats[name][key]=(season.playerStats[name][key]||0)+value);});
+ Object.entries(matchStats.playerStats||{}).forEach(([name,stats])=>{season.playerStats[name]=season.playerStats[name]||{};season.careerStats=season.careerStats||{};season.careerStats[name]=season.careerStats[name]||{games:0};season.careerStats[name].games++;Object.entries(stats).forEach(([key,value])=>{season.playerStats[name][key]=(season.playerStats[name][key]||0)+value;season.careerStats[name][key]=(season.careerStats[name][key]||0)+value;});});
  updateChemistry(matchStats.playerStats||{});
  updatePlayerReputation();
  const op=currentOpponent();
@@ -466,7 +466,7 @@ function startNewSeason(){
   const count=players.filter(p=>p.pos===pos).length;
   if(count<min)report.needs.push(pos+': faltan '+(min-count)+' jugador(es)');
  });
- season={seasonNumber:(season.seasonNumber||1)+1,week:1,wins:0,losses:0,ties:0,results:[],history:season.history||[],morale:teamMorale,seenEvents:[],playerStats:{},awards:null,trainingWeek:0,offenseTactic:'balanced',defenseTactic:'balanced',playoffsComplete:false,bonds:season.bonds||[],chemistryNews:season.chemistryNews||''};
+ season={seasonNumber:(season.seasonNumber||1)+1,week:1,wins:0,losses:0,ties:0,results:[],history:season.history||[],morale:teamMorale,seenEvents:[],playerStats:{},careerStats:season.careerStats||{},awards:null,trainingWeek:0,offenseTactic:'balanced',defenseTactic:'balanced',playoffsComplete:false,bonds:season.bonds||[],chemistryNews:season.chemistryNews||''};
  createDraftClass();
  saveFranchise();paintRoster();paintMarket();paintSeason();resetGame();
  document.getElementById('playoffButton').disabled=false;
