@@ -530,6 +530,37 @@ function play(type){
  paintRoster();paintGame();
  document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+'.';
 }
+function postgameContribution(p){
+ const st=matchStats.playerStats[p.name]||{};
+ const parts=[];
+ let value=0;
+ if(p.pos==='QB'){
+  const y=st.passingYards||0,td=st.passingTD||0,comp=st.completions||0;
+  value=y+td*25+comp*2;
+  if(y||td||comp)parts.push(y+' yd de pase',comp+' completos',td+' TD');
+ }else if(p.pos==='RB'){
+  const y=st.rushingYards||0,td=st.rushingTD||0,att=st.rushingAttempts||0;
+  value=y+td*25+att;
+  if(y||td||att)parts.push(y+' yd de carrera',att+' carreras',td+' TD');
+ }else if(p.pos==='WR'){
+  const y=st.receivingYards||0,td=st.receivingTD||0,rec=st.receptions||0;
+  value=y+td*25+rec*3;
+  if(y||td||rec)parts.push(rec+' recepciones',y+' yd',td+' TD');
+ }else if(p.pos==='LB'){
+  const t=st.tackles||0,s=st.sacks||0;value=t+s*8;
+  if(t||s)parts.push(t+' placajes',s+' sacks');
+ }else if(p.pos==='CB'){
+  const t=st.tackles||0,d=st.passDeflections||0;value=t+d*5;
+  if(t||d)parts.push(t+' placajes',d+' pases defendidos');
+ }else if(p.pos==='K'){
+  const fg=st.fieldGoals||0;value=fg*10;
+  if(fg)parts.push(fg+' field goals');
+ }else{
+  const b=st.runBlocks||0;value=b;
+  if(b)parts.push(b+' bloqueos');
+ }
+ return {name:p.name,pos:p.pos,value,detail:parts.join(' · ')};
+}
 function showPostgame(){
  const won=score>opponent;
  document.getElementById('postgame').classList.remove('hidden');
@@ -537,8 +568,8 @@ function showPostgame(){
  document.getElementById('statPlays').textContent=matchStats.plays;
  document.getElementById('statYards').textContent=matchStats.yards;
  document.getElementById('statTD').textContent=matchStats.touchdowns;
- const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);
- document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+ const stars=players.map(postgameContribution).filter(p=>p.value>0).sort((a,b)=>b.value-a.value).slice(0,3);
+ document.getElementById('playerRatings').innerHTML='<div class="eyebrow">JUGADORES DESTACADOS</div>'+(stars.length?stars.map((p,i)=>'<div class="player"><div><b>'+(i===0?'⭐ ':i===1?'✦ ':'')+p.name+'</b><div class="muted">'+p.pos+' · '+p.detail+'</div></div><b>'+(i===0?'MVP':i===1?'2.º':'3.º')+'</b></div>').join(''):'<p class="muted">Partido sin estadísticas individuales destacadas. ¡La próxima jornada habrá nuevas oportunidades!</p>');
 }
 function defend(strategy){
  if(!defensePending||gameOver)return;
