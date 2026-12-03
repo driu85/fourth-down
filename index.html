@@ -241,6 +241,19 @@ function recordRivalryResult(name,result){
  r.lastResult=result;season.rivalries[name]=r;
  if(avengesLoss)teamMorale=Math.min(100,teamMorale+1);
 }
+function getMatchSpotlight(name,week){
+ if(!name)return null;
+ const r=getRivalry(name),played=r.wins+r.losses+r.ties;
+ if(r.streak<=-2)return {title:'NOCHE DE REVANCHA',line:'El rival ha ganado los últimos '+Math.abs(r.streak)+' enfrentamientos. Hoy Portland tiene la oportunidad de cambiar la historia.'};
+ if(r.streak>=2)return {title:'RIVALIDAD EN EBULLICIÓN',line:'Portland ha ganado los últimos '+r.streak+' duelos. El rival llega con ganas de romper la racha.'};
+ if(week>=15){
+  const remaining=Math.max(0,18-week),margin=Math.abs(season.wins-season.losses);
+  if(margin<=2)return {title:'PARTIDO DE ALTO VOLTAJE',line:'La temporada entra en su tramo decisivo. Cada victoria puede marcar la diferencia en la clasificación.'};
+  if(remaining<=1)return {title:'RECTA FINAL',line:'Quedan muy pocas oportunidades para cerrar la temporada regular con fuerza.'};
+ }
+ if(played>=3&&Math.abs(r.wins-r.losses)>=2)return {title:'DUELO CON HISTORIA',line:'El balance entre ambos equipos añade tensión a un enfrentamiento que Portland quiere dominar.'};
+ return null;
+}
 function paintSeason(){
  if(document.getElementById('leagueStandings'))renderLeague();
  const label=document.getElementById('seasonLabel');
@@ -256,6 +269,7 @@ function paintSeason(){
  const venue=document.getElementById('homeVenue'),weather=document.getElementById('homeWeather'),brief=document.getElementById('homeRivalBrief');
  if(profile){if(venue)venue.textContent=profile.venue;if(weather)weather.textContent=profile.weather;if(brief)brief.innerHTML='<b>'+profile.emoji+' '+profile.identity+'</b><br>Fortaleza: '+profile.strength+' · Punto débil: '+profile.weakness+'<br>'+profile.venueEffect+'<br><b>RIVALIDAD</b> · '+rivalryLabel(next);}
  else{if(venue)venue.textContent='Timberline Field';if(weather)weather.textContent='Día de descanso';if(brief)brief.textContent='Esta semana no hay partido. Aprovecha para preparar al equipo.';}
+ const spotlight=getMatchSpotlight(next,season.week);if(brief&&spotlight)brief.innerHTML+='<br><br><b>🔥 '+spotlight.title+'</b><br>'+spotlight.line;
  paintSchedule();
 }
 function paintSchedule(){
@@ -720,6 +734,8 @@ function showPostgame(){
  if(top.length>1)html+='<div class="eyebrow" style="margin-top:14px">OTRAS ACTUACIONES DESTACADAS</div>'+top.slice(1).map(p=>'<div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · '+p.lines.join(' · ')+'</div></div><span class="pill">DESTACADO</span></div>').join('');
  const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate).slice(0,3);
  html+='<div class="eyebrow" style="margin-top:14px">VALORACIÓN DEL CUERPO TÉCNICO</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+ const spotlight=getMatchSpotlight(currentOpponent(),season.week);
+ if(spotlight){const margin=Math.abs(score-opponent);const ending=margin<=7?'Se decidió por una sola posesión.':won?'Portland respondió cuando más importaba.':'El equipo tendrá que aprender de esta noche y volver más fuerte.';html='<div class="panel" style="margin-top:12px;border-color:#ffffff30"><div class="eyebrow">'+spotlight.title+'</div><b>'+spotlight.line+'</b><div class="muted" style="margin-top:6px">'+ending+'</div></div>'+html;}
  document.getElementById('playerRatings').innerHTML=html;
 }
 function defend(strategy){
