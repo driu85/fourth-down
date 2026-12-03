@@ -83,7 +83,8 @@ const rivalVenues={
 };
 function currentOpponent(){return seasonOpponents[season.week-1]||null;}
 function getOpponentProfile(){const name=currentOpponent();if(!name)return null;const p=opponentProfiles[name]||{rating:75,offense:'balanced',defense:'balanced',identity:'Equipo equilibrado',strength:'Versatilidad',weakness:'Sin debilidad clara',emoji:'🏈'};const venue=rivalVenues[name]||['Estadio rival','Condiciones normales','Sin ventaja ambiental destacada'];return {...p,venue:venue[0],weather:venue[1],venueEffect:venue[2]};}
-function opponentDifficulty(){const p=getOpponentProfile();return p?Math.max(-.12,Math.min(.12,(p.rating-78)*.006)):0;}
+function opponentDifficulty(){const p=getOpponentProfile();return p?Math.max(-.12,Math.min(.12,(p.rating-78)*.009)):0;}
+function opponentWeaknessPlay(){const name=currentOpponent();return ({'Seattle Pilots':'run','Chicago Wolves':'deep','Detroit Motors':'short','Boston Harbors':'run','Pittsburgh Ironclads':'short','Denver Summit':'run','Salt Lake Yetis':'deep','Miami Sharks':'short','Atlanta Vipers':'run','Charlotte Crowns':'deep','Nashville Outlaws':'deep','Houston Comets':'run','Phoenix Scorpions':'short','San Diego Tritons':'short'})[name]||null;}
 
 let season={seasonNumber:1,week:1,wins:0,losses:0,ties:0,results:[],history:[],morale:70,seenEvents:[],playerStats:{},awards:null};
 let teamMorale=70,currentEvent=null,eventResolved=false;
@@ -718,6 +719,8 @@ function play(type){
  if(type==='deep'&&toGo<=3)tactical+=.12;
  if(type==='deep'&&toGo>=8)tactical-=.06;
  if(type==='deep'&&field>=75)tactical+=.045;
+ const exploitWeakness=opponentWeaknessPlay()===type;
+ if(exploitWeakness)tactical+=.045;
  const skillBonus=(executionSkill-75)*.0032;
  const rival=getOpponentProfile();let rivalResistance=opponentDifficulty()*.45;if(rival){if(rival.defense==='pressure'&&type!=='run')rivalResistance+=.035;if(rival.defense==='coverage'&&type==='deep')rivalResistance+=.055;if(rival.defense==='balanced'&&type==='short')rivalResistance+=.012;}
  const clutchBonus=quarter===4&&involved.some(p=>p&&p.trait&&p.trait.id==='clutch')?.035:0;
@@ -792,7 +795,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
+ document.getElementById('feedback').textContent=message+(exploitWeakness?' Has explotado el punto débil del rival.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  const won=score>opponent;
