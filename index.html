@@ -265,6 +265,7 @@ function finishWeek(){
   saveFranchise();showSeasonAwards();return;
  }
  if(!currentOpponent()){
+  settleWeeklyFinances('BYE',null);
   document.getElementById('feedback').textContent='BYE WEEK: tus jugadores recuperan energía. La semana de descanso queda registrada.';
   players.forEach(p=>p.energy=Math.min(100,p.energy+18));
   paintRoster();
