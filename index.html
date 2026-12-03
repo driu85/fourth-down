@@ -457,7 +457,9 @@ function renderPreparation(){
  const unitButtons=trainingPrograms.map(t=>{
   const group=players.filter(p=>p.pos===t.pos&&!p.injury);
   const avg=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
-  return '<button class="choice" '+(used||!group.length?'disabled style="opacity:.45"':'')+' onclick="trainUnit(\''+t.pos+'\',\''+t.skill+'\')">'+t.emoji+' '+t.label+'<span style="float:right">'+(group.length?group.length+' · '+avg+'% energía':'No disponible')+'</span><div class="muted" style="margin-top:4px">'+t.skillLabel+'</div></button>';
+  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[t.skill]||70),0)/group.length):0;
+  const progress=group.length?Math.round(group.reduce((sum,p)=>sum+(Number.isFinite(p.trainingProgress)?p.trainingProgress:0),0)/group.length*10)/10:0;
+  return '<button class="choice" '+(used||!group.length?'disabled style="opacity:.45"':'')+' onclick="trainUnit(\''+t.pos+'\',\''+t.skill+'\')">'+t.emoji+' '+t.label+'<span style="float:right">'+(group.length?group.length+' · '+avg+'% energía':'No disponible')+'</span><div class="muted" style="margin-top:4px">'+t.skillLabel+' · media '+avgSkill+'</div><div class="muted">Progreso medio hacia +1 GRL: '+progress+'/4</div></button>';
  }).join('');
  root.innerHTML='<div class="panel"><div class="eyebrow">SESIÓN SEMANAL · WEEK '+season.week+'</div><h2>'+(used?'Entrenamiento completado ✓':'Una decisión para esta semana')+'</h2><p class="muted">'+(used?'La plantilla ya ha entrenado. La próxima sesión estará disponible al avanzar de jornada.':'Elige la intensidad y después la unidad. Solo puedes realizar una sesión por semana.')+'</p><div class="eyebrow" style="margin:14px 0 7px">1. INTENSIDAD</div>'+modeButtons+'<div class="eyebrow" style="margin:16px 0 7px">2. ELIGE UNA UNIDAD</div>'+unitButtons+'</div>';
  document.getElementById('offenseTacticStatus').textContent='Plan actual: '+({run:'Juego terrestre',balanced:'Equilibrado',pass:'Ataque aéreo'}[season.offenseTactic||'balanced']);
