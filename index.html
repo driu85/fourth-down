@@ -187,8 +187,8 @@ function queuePlayerStory(){
  document.getElementById('eventTitle').textContent=title;
  document.getElementById('eventStory').textContent=story;
  document.getElementById('eventFeedback').textContent=effect;
- document.getElementById('eventChoices').innerHTML='<button class="primary" onclick="closeEvent()">CONTINUAR</button>';
- show('event');
+ document.getElementById('eventChoices').innerHTML='<button class="primary" onclick="continuePlayerStory()">CONTINUAR →</button>';
+ show('events');
  return true;
 }
 function continuePlayerStory(){document.getElementById('feedback').textContent='La historia de '+(season.playerStories[season.playerStories.length-1]?.player||'un jugador')+' queda registrada. Prepara la siguiente semana, Coach.';queueFranchiseEvent();}
