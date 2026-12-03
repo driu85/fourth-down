@@ -461,7 +461,8 @@ function renderPreparation(){
   const progress=group.length?Math.round(group.reduce((sum,p)=>sum+(Number.isFinite(p.trainingProgress)?p.trainingProgress:0),0)/group.length*10)/10:0;
   return '<button class="choice" '+(used||!group.length?'disabled style="opacity:.45"':'')+' onclick="trainUnit(\''+t.pos+'\',\''+t.skill+'\')">'+t.emoji+' '+t.label+'<span style="float:right">'+(group.length?group.length+' · '+avg+'% energía':'No disponible')+'</span><div class="muted" style="margin-top:4px">'+t.skillLabel+' · media '+avgSkill+'</div><div class="muted">Progreso medio hacia +1 GRL: '+progress+'/4</div></button>';
  }).join('');
- root.innerHTML='<div class="panel"><div class="eyebrow">SESIÓN SEMANAL · WEEK '+season.week+'</div><h2>'+(used?'Entrenamiento completado ✓':'Una decisión para esta semana')+'</h2><p class="muted">'+(used?'La plantilla ya ha entrenado. La próxima sesión estará disponible al avanzar de jornada.':'Elige la intensidad y después la unidad. Solo puedes realizar una sesión por semana.')+'</p><div class="eyebrow" style="margin:14px 0 7px">1. INTENSIDAD</div>'+modeButtons+'<div class="eyebrow" style="margin:16px 0 7px">2. ELIGE UNA UNIDAD</div>'+unitButtons+'</div>';
+ const last=season.lastTraining;const lastHtml=last?'<div style="margin-top:14px;padding:12px;border-radius:11px;background:#ffffff09"><div class="eyebrow">ÚLTIMA SESIÓN · WEEK '+last.week+'</div><b>'+(last.name||last.count+' jugador(es)')+'</b><div class="muted">'+last.label+' · '+last.skill+(last.gain?' · +'+last.gain+' puntos':'')+'</div><div class="muted">Media actual de habilidad '+last.avgSkill+' · Energía '+last.avgEnergy+'%</div></div>':'';
+ root.innerHTML='<div class="panel"><div class="eyebrow">SESIÓN SEMANAL · WEEK '+season.week+'</div><h2>'+(used?'Entrenamiento completado ✓':'Una decisión para esta semana')+'</h2><p class="muted">'+(used?'La plantilla ya ha entrenado. La próxima sesión estará disponible al avanzar de jornada.':'Elige la intensidad y después la unidad. Solo puedes realizar una sesión por semana.')+'</p><div class="eyebrow" style="margin:14px 0 7px">1. INTENSIDAD</div>'+modeButtons+'<div class="eyebrow" style="margin:16px 0 7px">2. ELIGE UNA UNIDAD</div>'+unitButtons+lastHtml+'</div>';
  document.getElementById('offenseTacticStatus').textContent='Plan actual: '+({run:'Juego terrestre',balanced:'Equilibrado',pass:'Ataque aéreo'}[season.offenseTactic||'balanced']);
  document.getElementById('defenseTacticStatus').textContent='Plan actual: '+({pressure:'Presión al quarterback',coverage:'Cobertura',balanced:'Equilibrado'}[season.defenseTactic||'balanced']);
 }
@@ -496,11 +497,13 @@ function trainPlayer(name,skill){
  completeTraining(config,1,skill,p.name);
 }
 function completeTraining(config,count,skill,name){
+ const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
+ const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
+ const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
+ const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
- const outcome=config.skill>0?(name?'ha mejorado ':'han mejorado ')+({throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'}[skill]||skill):(name?'ha recuperado energía':'han recuperado energía');
- const who=name?' '+name:count+' jugador(es)';
- document.getElementById('trainingPanel').insertAdjacentHTML('beforeend','<p class="tag">✓ Sesión completada: '+config.label+'. '+who+' '+outcome+'.</p>');
 }
 function setOffenseTactic(tactic){season.offenseTactic=tactic;saveFranchise();renderPreparation();}
 function setDefenseTactic(tactic){season.defenseTactic=tactic;saveFranchise();renderPreparation();}
