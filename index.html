@@ -543,20 +543,43 @@ function play(type){
   if(/humedad alta|calor/i.test(rival.weather)){venueEffect+=.012;venueNote=' · El calor exige más al equipo';}
  }
  let momentNote='',momentSwing=0;
- if(Math.random()<.14){
-  const moments=type==='run'?[
-   ['La línea ofensiva abre un hueco justo a tiempo.',-.045],
-   ['El linebacker rival lee la carrera antes del snap.',.045],
-   ['La grada ruge y Portland responde con energía.',-.025]
-  ]:type==='deep'?[
-   ['El quarterback detecta la cobertura y ajusta el lanzamiento.',-.04],
-   ['La presión rival obliga a soltar el balón antes de tiempo.',.045],
-   ['El receptor encuentra un pequeño espacio entre defensores.',-.025]
-  ]:[
-   ['El QB cambia la protección en el último instante.',-.04],
-   ['La secundaria rival anticipa la ruta.',.04],
-   ['Una ruta precisa deja al receptor en buena posición.',-.025]
-  ];
+ const highStakes=down===4||field>=85||(quarter===4&&clock<=180);
+ const momentChance=highStakes?.24:.14;
+ if(Math.random()<momentChance){
+  let moments;
+  if(highStakes&&down===4){
+   moments=[
+    ['CUARTO DOWN: la grada contiene el aliento. La línea gana el pulso.',-.065],
+    ['CUARTO DOWN: el coordinador rival adivina la jugada.',.065],
+    ['CUARTO DOWN: el quarterback cambia la jugada en la línea.',-.045]
+   ];
+  }else if(highStakes&&field>=85){
+   moments=[
+    ['ZONA ROJA: el receptor se libera en una ventana mínima.',-.055],
+    ['ZONA ROJA: la defensa cierra el centro del campo.',.055],
+    ['ZONA ROJA: Portland detecta un desajuste en la defensa.',-.04]
+   ];
+  }else if(highStakes){
+   moments=[
+    ['ÚLTIMOS MINUTOS: el equipo juega con sangre fría.',-.055],
+    ['ÚLTIMOS MINUTOS: la presión del reloj precipita la decisión.',.055],
+    ['ÚLTIMOS MINUTOS: el líder del ataque anima a sus compañeros.',-.035]
+   ];
+  }else{
+   moments=type==='run'?[
+    ['La línea ofensiva abre un hueco justo a tiempo.',-.045],
+    ['El linebacker rival lee la carrera antes del snap.',.045],
+    ['La grada ruge y Portland responde con energía.',-.025]
+   ]:type==='deep'?[
+    ['El quarterback detecta la cobertura y ajusta el lanzamiento.',-.04],
+    ['La presión rival obliga a soltar el balón antes de tiempo.',.045],
+    ['El receptor encuentra un pequeño espacio entre defensores.',-.025]
+   ]:[
+    ['El QB cambia la protección en el último instante.',-.04],
+    ['La secundaria rival anticipa la ruta.',.04],
+    ['Una ruta precisa deja al receptor en buena posición.',-.025]
+   ];
+  }
   const moment=moments[Math.floor(Math.random()*moments.length)];momentNote=moment[0];momentSwing=moment[1];
  }
  const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus+venueEffect+momentSwing));
