@@ -367,24 +367,25 @@ function renderLeague(){
  root.innerHTML='<div class="panel"><div class="eyebrow">CLASIFICACIÓN · SEASON '+(season.seasonNumber||1)+'</div>'+rows.map((t,i)=>'<div class="week"><span>'+(i+1)+'. '+t.name+'</span><b class="tag">'+t.wins+'–'+t.losses+(t.ties?'–'+t.ties:'')+'</b></div>').join('')+'</div>';
 }
 function showSeasonAwards(){
- const stats=season.playerStats||{};
- const entries=players.map(p=>({player:p,stats:stats[p.name]||{}}));
+ const stats=season.playerStats||{},reputation=season.reputation||{};
+ const entries=players.map(p=>({player:p,stats:stats[p.name]||{},rep:reputation[p.name]||0}));
  const offense=x=>(x.stats.passingYards||0)+(x.stats.rushingYards||0)+(x.stats.receivingYards||0)+(x.stats.passingTD||0)*20+(x.stats.rushingTD||0)*20+(x.stats.receivingTD||0)*20;
  const defense=x=>(x.stats.tackles||0)+(x.stats.sacks||0)*5+(x.stats.passDeflections||0)*3;
- const mvp=[...entries].sort((a,b)=>offense(b)+defense(b)-offense(a)-defense(a))[0];
- const op=[...entries].sort((a,b)=>offense(b)-offense(a))[0];
- const dp=[...entries].sort((a,b)=>defense(b)-defense(a))[0];
+ const overall=x=>offense(x)+defense(x)+x.rep*.15;
+ const mvp=[...entries].sort((a,b)=>overall(b)-overall(a))[0];
+ const op=[...entries].sort((a,b)=>offense(b)+b.rep*.12-offense(a)-a.rep*.12)[0];
+ const dp=[...entries].sort((a,b)=>defense(b)+b.rep*.12-defense(a)-a.rep*.12)[0];
  const rookies=entries.filter(x=>x.player.rookie);
- const roty=rookies.sort((a,b)=>offense(b)+defense(b)-offense(a)-defense(a))[0];
+ const roty=rookies.sort((a,b)=>overall(b)-overall(a))[0];
  const awards=[['MVP',mvp],['Jugador ofensivo del año',op],['Jugador defensivo del año',dp],['Rookie of the Year',roty]];
  season.awards=awards.map(([name,x])=>({name,player:x?x.player.name:'Sin ganador'}));
- document.getElementById('awardWinners').innerHTML=awards.map(([name,x])=>'<div class="panel"><div class="eyebrow">'+name+'</div><h2>'+(x?x.player.name:'Sin ganador')+'</h2><p class="muted">'+(x?x.player.pos+' · GRL '+x.player.ovr:'No hay candidatos')+'</p></div>').join('');
+ document.getElementById('awardWinners').innerHTML=awards.map(([name,x])=>'<div class="panel"><div class="eyebrow">'+name+'</div><h2>'+(x?x.player.name:'Sin ganador')+'</h2><p class="muted">'+(x?x.player.pos+' · GRL '+x.player.ovr+' · Reputación '+x.rep+'/100':'No hay candidatos')+'</p></div>').join('');
  document.getElementById('awardRecord').textContent=season.wins+'–'+season.losses+(season.ties?'–'+season.ties:'');
  document.getElementById('awardSummary').textContent='Temporada '+season.seasonNumber+'. '+(season.champion?'Campeones de liga.':'La temporada regular ha terminado. ¡A por los playoffs!');
- document.getElementById('seasonLeaders').innerHTML='<p class="muted">Los premios se calculan a partir de las estadísticas acumuladas de la temporada.</p>';
+ const leaders=[...entries].sort((a,b)=>overall(b)-overall(a)).slice(0,3);
+ document.getElementById('seasonLeaders').innerHTML='<div class="eyebrow">JUGADORES MÁS INFLUYENTES</div>'+leaders.map((x,i)=>'<div class="week"><span>'+(i+1)+'. '+x.player.name+' · '+x.player.pos+'</span><b class="tag">'+x.rep+'/100</b></div>').join('')+'<p class="muted">Las estadísticas deciden los premios; la reputación ayuda a reconocer a los jugadores que han marcado la temporada.</p>';
  show('awards');
 }
-
 function runPlayoffs(){
  if(season.week<=18){document.getElementById('playoffSummary').textContent='Completa primero los 17 partidos de temporada regular y la semana de descanso.';return;}
  if(season.playoffsComplete){document.getElementById('playoffSummary').textContent=season.playoffSummary||'Playoffs ya disputados.';document.getElementById('offseasonButton').disabled=false;return;}
