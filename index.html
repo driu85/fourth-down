@@ -179,7 +179,7 @@ function rivalDraftPick(){
  const roster=season.rivalRosters||{};
  const team=rivalDraftTeams[(season.aiDraftPicks||0)%rivalDraftTeams.length];
  const counts=roster[team]||{};
- const need={QB:counts.QB?0:1,RB:counts.RB?0:1,WR:counts.WR?0:1,LB:counts.LB?0:1,CB:counts.CB?0:1,'OL · unidad':counts.OL?0:1,K:counts.K?0:1};
+ const need={QB:counts.QB?0:1,RB:counts.RB?0:1,WR:counts.WR?0:1,LB:counts.LB?0:1,CB:counts.CB?0:1,OL:counts.OL?0:1,K:counts.K?0:1};
  const ranked=board.map(p=>{const key=p.pos==='OL · unidad'?'OL':p.pos;const needBonus=need[key]||0;const potential=p.potential||p.ovr;const score=p.ovr*.55+potential*.3+needBonus*7+(Math.random()*5);return {p,score};}).sort((x,y)=>y.score-x.score);
  const chosen=ranked[0].p;
  season.draftClass=board.filter(p=>p.id!==chosen.id);
