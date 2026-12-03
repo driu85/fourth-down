@@ -235,10 +235,11 @@ function recordRivalryResult(name,result){
  if(!name)return;
  season.rivalries=season.rivalries||{};
  const r=season.rivalries[name]||{wins:0,losses:0,ties:0,streak:0,lastResult:null};
+ const avengesLoss=result==='W'&&r.lastResult==='L';
  if(result==='W')r.wins++;else if(result==='L')r.losses++;else r.ties++;
  r.streak=result==='T'?0:(r.lastResult===result?r.streak+(result==='W'?1:-1):(result==='W'?1:-1));
  r.lastResult=result;season.rivalries[name]=r;
- if(result==='W'&&r.losses>0){teamMorale=Math.min(100,teamMorale+1);}
+ if(avengesLoss)teamMorale=Math.min(100,teamMorale+1);
 }
 function paintSeason(){
  if(document.getElementById('leagueStandings'))renderLeague();
