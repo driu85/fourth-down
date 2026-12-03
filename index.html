@@ -332,19 +332,35 @@ function renderDraft(){
  root.innerHTML='<div class="panel"><div class="eyebrow">DRAFT · TEMPORADA '+season.seasonNumber+'</div><h2>'+remaining+' elecciones disponibles</h2><p class="muted">Tres elecciones para reforzar el equipo. Cinco informes de scouting para descubrir el potencial y las habilidades de los jóvenes.</p><div class="stats"><div class="stat"><strong>'+used+'/3</strong><span>ELECCIONES</span></div><div class="stat"><strong>'+season.draftClass.length+'</strong><span>PROSPECTOS</span></div><div class="stat"><strong>'+points+'</strong><span>INFORMES</span></div></div></div>'+needPanel+prospects+'<div class="panel"><h2>Selecciones de la liga</h2><p class="muted">Cada vez que eliges, dos franquicias rivales seleccionan a sus propios prospectos.</p>'+(season.draftLog&&season.draftLog.length?season.draftLog.slice().reverse().map(x=>'<div class="player"><div><b>'+x.team+'</b><div class="muted">'+x.name+' · '+x.pos+' · GRL '+x.ovr+'</div></div><span class="pill">'+(x.user?'TU ELECCIÓN':'RIVAL')+'</span></div>').join(''):'<p class="muted">Aún no se han realizado selecciones.</p>')+'</div>'+(remaining===0?'<div class="panel"><h2>Draft completado</h2><p class="muted">Tus tres rookies ya forman parte de los Wolves.</p></div>':'');
 }
 const rivalDraftTeams=['Seattle Pilots','Chicago Wolves','Detroit Motors','Boston Harbors','Pittsburgh Ironclads','Denver Summit','Salt Lake Yetis','Miami Sharks','Atlanta Vipers','Charlotte Crowns','Nashville Outlaws','Dallas Wranglers','Houston Comets'];
+const rivalDraftStyles=[
+ {name:'Constructor',bonus:{QB:2,RB:1,WR:1,LB:1,CB:1,OL:3,K:0}},
+ {name:'Ataque explosivo',bonus:{QB:2,RB:2,WR:3,LB:0,CB:0,OL:1,K:0}},
+ {name:'Muro defensivo',bonus:{QB:0,RB:0,WR:0,LB:3,CB:3,OL:1,K:0}},
+ {name:'Equilibrado',bonus:{QB:1,RB:1,WR:1,LB:1,CB:1,OL:1,K:1}}
+];
 function rivalDraftPick(){
  const board=season.draftClass||[];if(!board.length)return null;
  const roster=season.rivalRosters||{};
- const team=rivalDraftTeams[(season.aiDraftPicks||0)%rivalDraftTeams.length];
- const counts=roster[team]||{};
- const need={QB:counts.QB?0:1,RB:counts.RB?0:1,WR:counts.WR?0:1,LB:counts.LB?0:1,CB:counts.CB?0:1,OL:counts.OL?0:1,K:counts.K?0:1};
- const ranked=board.map(p=>{const key=p.pos==='OL · unidad'?'OL':p.pos;const needBonus=need[key]||0;const potential=p.potential||p.ovr;const score=p.ovr*.55+potential*.3+needBonus*7+(Math.random()*5);return {p,score};}).sort((x,y)=>y.score-x.score);
+ const teamIndex=(season.aiDraftPicks||0)%rivalDraftTeams.length;
+ const team=rivalDraftTeams[teamIndex],counts=roster[team]||{};
+ const style=rivalDraftStyles[teamIndex%rivalDraftStyles.length];
+ const positions={QB:'QB',RB:'RB',WR:'WR',LB:'LB',CB:'CB','OL · unidad':'OL',K:'K'};
+ const ranked=board.map(p=>{
+  const key=positions[p.pos]||p.pos,count=counts[key]||0;
+  const needBonus=count===0?10:count===1?4:0;
+  const styleBonus=style.bonus[key]||0;
+  const upside=Math.max(0,(p.potential||p.ovr)-p.ovr);
+  const score=p.ovr*.62+upside*.22+needBonus+styleBonus+(Math.random()*4);
+  return {p,score};
+ }).sort((x,y)=>y.score-x.score);
  const chosen=ranked[0].p;
  season.draftClass=board.filter(p=>p.id!==chosen.id);
- season.rivalRosters=roster;roster[team]=roster[team]||{};const key=chosen.pos==='OL · unidad'?'OL':chosen.pos;roster[team][key]=(roster[team][key]||0)+1;
+ season.rivalRosters=roster;roster[team]=roster[team]||{};
+ const key=positions[chosen.pos]||chosen.pos;roster[team][key]=(roster[team][key]||0)+1;
  season.aiDraftPicks=(season.aiDraftPicks||0)+1;
- season.draftLog=season.draftLog||[];season.draftLog.push({team,name:chosen.name,pos:chosen.pos,ovr:chosen.ovr,round:Math.ceil((season.draftPicksUsed||1)),user:false});
- return {team,player:chosen};
+ season.draftLog=season.draftLog||[];
+ season.draftLog.push({team,name:chosen.name,pos:chosen.pos,ovr:chosen.ovr,round:Math.ceil((season.draftPicksUsed||1)),user:false,style:style.name});
+ return {team,player:chosen,style:style.name};
 }
 function draftPlayer(id){
  if(!season.draftClass||season.draftPicksUsed>=3)return;
