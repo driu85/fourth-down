@@ -14,7 +14,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;overflow-x:aut
 <header><div class="brand">FOURTH <span>DOWN</span></div><div class="season">FRANCHISE MODE<br><b id="seasonLabel" style="color:white">SEASON 01 · WEEK 1</b></div></header>
 <main>
 <section id="home"><div class="coach"><div class="avatar">🏈</div><div><div class="eyebrow">Tu despacho · Head Coach</div><h1>Bienvenido, Coach</h1><div class="muted">Escribe tu propia historia.</div></div></div>
-<div class="panel match"><div class="matchtop"><span class="eyebrow">Próximo partido</span><span class="pill">WEEK 1</span></div><div class="teams"><div><span class="teamicon">🐺</span><div class="teamname">PORTLAND<br>WOLVES</div></div><div class="vs">VS</div><div><span class="teamicon">✈️</span><div class="teamname" id="homeOpponentName">SEATTLE<br>PILOTS</div></div></div><div class="matchfoot"><div>🏟️ Estadio<b>Timberline Field</b></div><div>🌧️ Ambiente<b>Lluvia · 8 °C</b></div><div>🕒 Inicio<b>Domingo · 16:00</b></div></div><button class="primary" onclick="show('game')">PREPARAR PARTIDO →</button></div>
+<div class="panel match"><div class="matchtop"><span class="eyebrow">Próximo partido</span><span class="pill">WEEK 1</span></div><div class="teams"><div><span class="teamicon">🐺</span><div class="teamname">PORTLAND<br>WOLVES</div></div><div class="vs">VS</div><div><span class="teamicon">✈️</span><div class="teamname" id="homeOpponentName">SEATTLE<br>PILOTS</div></div></div><div class="matchfoot"><div>🏟️ Estadio<b id="homeVenue">Timberline Field</b></div><div>🌧️ Ambiente<b id="homeWeather">Lluvia · 8 °C</b></div><div>🕒 Inicio<b>Domingo · 16:00</b></div></div><div class="muted" id="homeRivalBrief" style="font-size:13px;margin:10px 0 14px">Analiza al rival antes del kickoff.</div><button class="primary" onclick="show('game')">PREPARAR PARTIDO →</button></div>
 <div class="panel"><div class="eyebrow">Tu franquicia</div><h2 style="margin-top:6px">Portland Wolves</h2><div class="stats"><div class="stat"><strong>68</strong><span>VALORACIÓN</span></div><div class="stat"><strong>16</strong><span>FRANQUICIAS</span></div><div class="stat"><strong id="recordValue">0–0</strong><span>RÉCORD</span></div></div></div>
 <div class="panel news"><div class="newsicon">📰</div><div><div class="eyebrow">Última hora</div><b>Comienza una nueva era en Portland</b><div class="muted">La afición espera mucho de su nuevo Head Coach.</div></div></div></section>
 <section id="draft" class="hidden"><div class="eyebrow">SCOUTING UNIVERSITARIO · SELECCIÓN DE NOVATOS</div><h1>Draft</h1><p class="muted">Construye el futuro de Portland con jóvenes talentos. Tres elecciones por temporada.</p><div id="draftBoard"></div><p id="draftFeedback" class="muted"></p></section><section id="medical" class="hidden"><div class="eyebrow">CUERPO MÉDICO · INFORME DE DISPONIBILIDAD</div><h1>Enfermería</h1><p class="muted">Lesiones, recuperación y decisiones de tratamiento.</p><div id="medicalReport"></div><div id="medicalFeedback" class="muted"></div></section><section id="roster" class="hidden"><div class="eyebrow">Construye tu equipo</div><h1>Plantilla</h1><p class="muted">La energía importa. Observa quién llega más fresco.</p><div class="panel" id="players"></div><div class="panel" id="chemistryPanel"></div></section>
@@ -47,8 +47,25 @@ const opponentProfiles={
  'Phoenix Scorpions':{rating:80,offense:'run',defense:'balanced',identity:'Resistencia · ritmo constante',strength:'Control del reloj',weakness:'Pases bajo presión',emoji:'🌵'},
  'San Diego Tritons':{rating:78,offense:'pass',defense:'pressure',identity:'Agresivo · busca jugadas grandes',strength:'Pases profundos',weakness:'Riesgo defensivo',emoji:'🌊'}
 };
+const rivalVenues={
+ 'Seattle Pilots':['AeroDome','Viento cruzado · 9 °C','El viento complica los pases largos'],
+ 'Chicago Wolves':['Iron Park','Frío intenso · 2 °C','El ambiente ensordecedor intimida al visitante'],
+ 'Detroit Motors':['Motor City Field','Cielo cubierto · 6 °C','Gradas muy próximas al terreno'],
+ 'Boston Harbors':['Harbor Bowl','Lluvia fina · 7 °C','Afición histórica y muy exigente'],
+ 'Pittsburgh Ironclads':['Steel Fortress','Nublado · 4 °C','Estadio cerrado y presión constante'],
+ 'Denver Summit':['Mile High Ground','Aire seco · 3 °C','La altitud favorece el juego vertical'],
+ 'Salt Lake Yetis':['Glacier Stadium','Nieve ligera · -2 °C','Terreno frío y ritmo físico'],
+ 'Miami Sharks':['Coral Coast Stadium','Humedad alta · 27 °C','Calor y humedad desgastan al visitante'],
+ 'Atlanta Vipers':['Peachtree Arena','Calor húmedo · 22 °C','Afición ruidosa en los terceros downs'],
+ 'Charlotte Crowns':['Crown Coliseum','Despejado · 16 °C','Estadio moderno de superficie rápida'],
+ 'Nashville Outlaws':['Outlaw Field','Viento suave · 13 °C','Gradas vibrantes y ambiente sureño'],
+ 'Dallas Wranglers':['Lone Star Stadium','Techo cerrado · 21 °C','Aforo enorme y ambiente intimidante'],
+ 'Houston Comets':['Orbit Stadium','Humedad alta · 25 °C','Superficie rápida bajo techo'],
+ 'Phoenix Scorpions':['Desert Sun Park','Calor seco · 29 °C','El calor castiga en la segunda mitad'],
+ 'San Diego Tritons':['Pacific Crown','Brisa marina · 18 °C','Viento costero cambiante']
+};
 function currentOpponent(){return seasonOpponents[season.week-1]||null;}
-function getOpponentProfile(){const name=currentOpponent();return name?opponentProfiles[name]||{rating:75,offense:'balanced',defense:'balanced',identity:'Equipo equilibrado',strength:'Versatilidad',weakness:'Sin debilidad clara',emoji:'🏈'}:null;}
+function getOpponentProfile(){const name=currentOpponent();if(!name)return null;const p=opponentProfiles[name]||{rating:75,offense:'balanced',defense:'balanced',identity:'Equipo equilibrado',strength:'Versatilidad',weakness:'Sin debilidad clara',emoji:'🏈'};const venue=rivalVenues[name]||['Estadio rival','Condiciones normales','Sin ventaja ambiental destacada'];return {...p,venue:venue[0],weather:venue[1],venueEffect:venue[2]};}
 function opponentDifficulty(){const p=getOpponentProfile();return p?Math.max(-.12,Math.min(.12,(p.rating-78)*.006)):0;}
 
 let season={seasonNumber:1,week:1,wins:0,losses:0,ties:0,results:[],history:[],morale:70,seenEvents:[],playerStats:{},awards:null};
@@ -177,6 +194,9 @@ function paintSeason(){
  if(homeOpp)homeOpp.innerHTML=next?next.toUpperCase().replace(' ','<br>'):'SEMANA DE DESCANSO';
  const gameTitle=document.getElementById('gameTitle');
  if(gameTitle)gameTitle.textContent=next?'Wolves vs '+next:'Semana de descanso';
+ const venue=document.getElementById('homeVenue'),weather=document.getElementById('homeWeather'),brief=document.getElementById('homeRivalBrief');
+ if(profile){if(venue)venue.textContent=profile.venue;if(weather)weather.textContent=profile.weather;if(brief)brief.innerHTML='<b>'+profile.emoji+' '+profile.identity+'</b><br>Fortaleza: '+profile.strength+' · Punto débil: '+profile.weakness+'<br>'+profile.venueEffect;}
+ else{if(venue)venue.textContent='Timberline Field';if(weather)weather.textContent='Día de descanso';if(brief)brief.textContent='Esta semana no hay partido. Aprovecha para preparar al equipo.';}
  paintSchedule();
 }
 function paintSchedule(){
