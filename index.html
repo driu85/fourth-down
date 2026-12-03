@@ -536,7 +536,13 @@ function play(type){
  const skillBonus=(executionSkill-75)*.0032;
  const rival=getOpponentProfile();let rivalResistance=opponentDifficulty()*.45;if(rival){if(rival.defense==='pressure'&&type!=='run')rivalResistance+=.035;if(rival.defense==='coverage'&&type==='deep')rivalResistance+=.055;if(rival.defense==='balanced'&&type==='short')rivalResistance+=.012;}
  const clutchBonus=quarter===4&&involved.some(p=>p&&p.trait&&p.trait.id==='clutch')?.035:0;
- const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus));
+ let venueEffect=0,venueNote='';
+ if(rival){
+  if(/viento|brisa/i.test(rival.weather)&&type==='deep'){venueEffect+=.035;venueNote=' · El viento dificulta el pase profundo';}
+  if(/nieve|frío intenso/i.test(rival.weather)&&type==='run'){venueEffect+=.018;venueNote=' · El terreno frío complica la carrera';}
+  if(/humedad alta|calor/i.test(rival.weather)){venueEffect+=.012;venueNote=' · El calor exige más al equipo';}
+ }
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus+venueEffect));
  matchStats.plays++;
  let yards=0,message='';
  if(Math.random()<failureChance){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':'Pase incompleto. La presión o la cobertura impiden completar el pase.';}
@@ -557,7 +563,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: Seattle prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+'.';
+ document.getElementById('feedback').textContent=message+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  const won=score>opponent;
