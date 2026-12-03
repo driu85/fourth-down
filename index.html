@@ -535,8 +535,27 @@ function showPostgame(){
  document.getElementById('statPlays').textContent=matchStats.plays;
  document.getElementById('statYards').textContent=matchStats.yards;
  document.getElementById('statTD').textContent=matchStats.touchdowns;
- const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate);
- document.getElementById('playerRatings').innerHTML='<div class="eyebrow">Valoración de la plantilla</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+ const entries=Object.entries(matchStats.playerStats||{}).map(([name,stats])=>{
+  const player=players.find(p=>p.name===name);
+  const impact=(stats.passingTD||0)*8+(stats.rushingTD||0)*8+(stats.receivingTD||0)*8+(stats.sacks||0)*5+(stats.fieldGoals||0)*3+(stats.receptions||0)*1.5+(stats.rushingYards||0)*.08+(stats.receivingYards||0)*.08+(stats.passingYards||0)*.025+(stats.tackles||0)*1.2+(stats.passDeflections||0)*2;
+  const lines=[];
+  if(stats.passingYards)lines.push(stats.passingYards+' yd pase');
+  if(stats.rushingYards)lines.push(stats.rushingYards+' yd carrera');
+  if(stats.receivingYards)lines.push(stats.receivingYards+' yd recepción');
+  if(stats.passingTD||stats.rushingTD||stats.receivingTD)lines.push((stats.passingTD||0)+(stats.rushingTD||0)+(stats.receivingTD||0)+' TD');
+  if(stats.sacks)lines.push(stats.sacks+' sack');
+  if(stats.tackles)lines.push(stats.tackles+' placajes');
+  if(stats.fieldGoals)lines.push(stats.fieldGoals+' FG');
+  if(stats.passDeflections)lines.push(stats.passDeflections+' pases defendidos');
+  return {name,pos:player?player.pos:'',impact,lines};
+ }).filter(x=>x.lines.length).sort((a,b)=>b.impact-a.impact);
+ const best=entries[0];
+ const top=entries.slice(0,3);
+ let html=best?'<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">JUGADOR DEL PARTIDO</div><h2 style="margin:5px 0">'+best.name+'</h2><div class="muted">'+best.pos+' · '+best.lines.join(' · ')+'</div></div>':'<p class="muted">Partido sin estadísticas individuales destacadas.</p>';
+ if(top.length>1)html+='<div class="eyebrow" style="margin-top:14px">OTRAS ACTUACIONES DESTACADAS</div>'+top.slice(1).map(p=>'<div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · '+p.lines.join(' · ')+'</div></div><span class="pill">DESTACADO</span></div>').join('');
+ const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate).slice(0,3);
+ html+='<div class="eyebrow" style="margin-top:14px">VALORACIÓN DEL CUERPO TÉCNICO</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+ document.getElementById('playerRatings').innerHTML=html;
 }
 function defend(strategy){
  if(!defensePending||gameOver)return;
