@@ -401,12 +401,13 @@ function paintMarket(){
  const marketProfile=p=>p.ovr>=89?'ESTRELLA':p.age>=31?'VETERANO FIABLE':p.age<=23?'JOVEN EN DESARROLLO':'JUGADOR CONSOLIDADO';
  const ordered=[...marketPool].sort((a,b)=>marketRank(b)-marketRank(a));
  document.getElementById('marketPlayers').innerHTML=ordered.map(p=>{
-  const signingCost=Math.round(p.cost*(1-signingDiscount/100)*10)/10;
+  const premium=playerCompetitionPremium(p);
+  const signingCost=Math.round(p.cost*(1+premium/100)*(1-signingDiscount/100)*10)/10;
   const signed=signedIds.includes(p.id),affordable=budget>=signingCost,capOk=payroll+p.salary<=salaryCap;
   const count=rosterCounts[positionKey(p.pos)]||0;
   const fit=count===0?'Necesidad prioritaria':count===1?'Buena opción de rotación':'Refuerzo de profundidad';
-  const profile=marketProfile(p);
-  return '<div class="panel"><div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · Valoración '+p.ovr+' · '+p.age+' años</div><div class="muted"><b>'+profile+'</b>'+(p.potential?' · Potencial '+p.potential+'/99':'')+'</div></div><span class="pill">'+p.energy+'% energía</span></div><p class="muted">'+p.desc+'</p><div class="muted"><b>'+fit+'</b> · '+(count===0?'Sin jugadores en esta posición':count+' jugador(es) en plantilla')+'</div><div class="matchfoot"><div>Fichaje<b>$'+signingCost.toFixed(1)+' M</b></div><div>Salario anual<b>$'+p.salary.toFixed(1)+' M</b></div><div>Contrato<b>'+p.years+' temporadas</b></div></div>'+(signingDiscount>0?'<div class="muted">Descuento por prestigio y afición: '+signingDiscount.toFixed(1)+'%</div>':'')+'<div class="muted">Disponibilidad: '+(signed?'FICHADO':'Agente libre')+'</div><button class="primary" '+(signed||!affordable||!capOk?'disabled style="opacity:.45"':'')+' onclick="signPlayer(&quot;'+p.id+'&quot;)">'+(signed?'INCORPORADO':!affordable?'PRESUPUESTO INSUFICIENTE':!capOk?'LÍMITE SALARIAL ALCANZADO':'FICHAR JUGADOR')+'</button></div>';
+  const profile=marketProfile(p),competition=premium>=18?'COMPETENCIA ALTA':premium>=10?'VARIOS EQUIPOS INTERESADOS':'POCA COMPETENCIA';
+  return '<div class="panel"><div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · Valoración '+p.ovr+' · '+p.age+' años</div><div class="muted"><b>'+profile+'</b>'+(p.potential?' · Potencial '+p.potential+'/99':'')+'</div><div class="muted">'+(p.generatedFreeAgent?'MERCADO DE AGENTES LIBRES · '+competition:'DISPONIBLE PARA FICHAR')+'</div></div><span class="pill">'+p.energy+'% energía</span></div><p class="muted">'+p.desc+'</p><div class="muted"><b>'+fit+'</b> · '+(count===0?'Sin jugadores en esta posición':count+' jugador(es) en plantilla')+'</div><div class="matchfoot"><div>Fichaje<b>$'+signingCost.toFixed(1)+' M</b></div><div>Salario anual<b>$'+p.salary.toFixed(1)+' M</b></div><div>Contrato<b>'+p.years+' temporadas</b></div></div>'+(signingDiscount>0?'<div class="muted">Descuento por prestigio y afición: '+signingDiscount.toFixed(1)+'%</div>':'')+'<div class="muted">Disponibilidad: '+(signed?'FICHADO':'Agente libre')+'</div><button class="primary" '+(signed||!affordable||!capOk?'disabled style="opacity:.45"':'')+' onclick="signPlayer(&quot;'+p.id+'&quot;)">'+(signed?'INCORPORADO':!affordable?'PRESUPUESTO INSUFICIENTE':!capOk?'LÍMITE SALARIAL ALCANZADO':'FICHAR JUGADOR')+'</button></div>';
  }).join('');
  paintFranchiseIdentity();
 }
@@ -429,11 +430,16 @@ function renewPlayerContract(id){
  if(budget<renewalCost||newPayroll>salaryCap){document.getElementById('feedback').textContent=newPayroll>salaryCap?'La renovación superaría el límite salarial.':'No hay presupuesto suficiente para renovar este contrato.';return;}
  budget=Math.round((budget-renewalCost)*10)/10;deal.salary=newSalary;deal.years+=2;p.salary=newSalary;const marketPlayer=marketPool.find(x=>x.id===id);if(marketPlayer)marketPlayer.salary=newSalary;p.contractYears=deal.years;
  saveFranchise();paintRoster();paintMarket();document.getElementById('feedback').textContent=p.name+' renueva por dos temporadas · salario anual 
+function playerCompetitionPremium(p){
+ if(!p.generatedFreeAgent)return 0;
+ const rating=p.ovr||70,age=p.age||25;
+ return rating>=90?22:rating>=86?18:rating>=82?14:rating>=78?10:age<=23?7:4;
+}
 function signPlayer(id){
  const p=marketPool.find(x=>x.id===id);
  if(!p||signedIds.includes(id))return;
  const identity=ensureFranchiseIdentity(),appeal=(identity.prestige-50)*.035+(identity.fans-50)*.025;
- const discount=Math.max(0,Math.min(4,appeal)),signingCost=Math.round(p.cost*(1-discount/100)*10)/10;
+ const discount=Math.max(0,Math.min(4,appeal)),signingCost=Math.round(p.cost*(1+playerCompetitionPremium(p)/100)*(1-discount/100)*10)/10;
  if(budget<signingCost)return;
  const payroll=currentPayroll();
  if(payroll+p.salary>salaryCap)return;
