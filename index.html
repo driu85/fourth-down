@@ -130,7 +130,7 @@ function ensureSeasonGoals(){
   const prestige=ensureFranchiseIdentity().prestige,winsTarget=prestige>=75?10:prestige<40?8:9;
   season.seasonGoals=[
    {id:'winning-record',title:'Temporada ganadora',detail:'Alcanzar '+winsTarget+' victorias',target:winsTarget,reward:0.6,morale:2},
-   {id:'conference-final',title:'Llegar lejos en playoffs',detail:'Ganar al menos dos rondas',target:2,reward:0.8,morale:3},
+   {id:'playoff-berth',title:'Clasificarse para playoffs',detail:'Terminar entre los 7 primeros de la liga',target:1,reward:0.8,morale:3},
    {id:'champions',title:'Conquistar la liga',detail:'Ganar la Fourth Down League',target:1,reward:1.2,morale:4}
   ];
  }
@@ -138,7 +138,7 @@ function ensureSeasonGoals(){
 }
 function seasonGoalProgress(goal){
  if(goal.id==='winning-record')return Math.min(goal.target,season.wins||0);
- if(goal.id==='conference-final')return Math.min(goal.target,season.playoffWins||0);
+ if(goal.id==='playoff-berth'){const rank=leagueRecords().findIndex(team=>team.name==='Portland Wolves');return season.week>18&&rank>=0&&rank<7?1:0;}
  if(goal.id==='champions')return season.champion?1:0;
  return 0;
 }
@@ -766,6 +766,7 @@ function finishWeek(){
   simulateLeagueWeek(op,result==='W',score,opponent);
  }else{simulateLeagueWeek(null,false,0,0);}
  season.week++;
+ if(season.week>18)updateSeasonGoals();
  season.trainingWeek=0;season.offenseTactic='balanced';season.defenseTactic='balanced';
  weeklyInjuryRecovery();recoverTeamEnergy(12);
  saveFranchise();paintSeason();
