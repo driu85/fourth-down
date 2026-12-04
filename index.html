@@ -444,6 +444,7 @@ function finishWeek(){
  Object.entries(matchStats.playerStats||{}).forEach(([name,stats])=>{season.playerStats[name]=season.playerStats[name]||{};season.careerStats=season.careerStats||{};season.careerStats[name]=season.careerStats[name]||{games:0};season.careerStats[name].games++;Object.entries(stats).forEach(([key,value])=>{season.playerStats[name][key]=(season.playerStats[name][key]||0)+value;season.careerStats[name][key]=(season.careerStats[name][key]||0)+value;});});
  updateChemistry(matchStats.playerStats||{});
  updatePlayerReputation();
+ awardMatchDevelopment();
  const op=currentOpponent();
  if(op){
   const result=score>opponent?'W':score<opponent?'L':'T';
