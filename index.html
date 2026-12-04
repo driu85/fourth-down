@@ -397,6 +397,39 @@ function draftPlayer(id){
 function showDraft(){renderDraft();show('draft');}
 
 function addMatchStat(player,key,value){if(!player||!value)return;matchStats.playerStats[player.name]=matchStats.playerStats[player.name]||{};matchStats.playerStats[player.name][key]=(matchStats.playerStats[player.name][key]||0)+value;}
+function awardMatchDevelopment(){
+ if(matchStats.developmentProcessed)return;
+ matchStats.developmentProcessed=true;
+ const gains=[];
+ const skillByPos={QB:'throw',RB:'speed',WR:'route',LB:'tackle',CB:'coverage','OL · unidad':'blocking',K:'accuracy'};
+ players.forEach(p=>{
+  const stats=(matchStats.playerStats||{})[p.name]||{};
+  const usage=(matchStats.playerUsage||{})[p.name]||0;
+  if(!usage&&!Object.values(stats).some(v=>v>0))return;
+  const impact=(stats.passingTD||0)*12+(stats.rushingTD||0)*12+(stats.receivingTD||0)*12+(stats.sacks||0)*7+(stats.fieldGoals||0)*4+(stats.receptions||0)*1.5+(stats.rushingYards||0)*.06+(stats.receivingYards||0)*.06+(stats.passingYards||0)*.018+(stats.tackles||0)*1.2+(stats.passDeflections||0)*2;
+  let xp=1;
+  if(impact>=8)xp++;
+  if(p.rookie&&usage>0&&impact>=2)xp=Math.min(2,xp+1);
+  if((p.age||25)>=32&&impact<8)xp=0;
+  if(!xp)return;
+  p.experience=(p.experience||0)+xp;
+  p.trainingProgress=Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience-xp)%4);
+  p.trainingProgress+=xp;
+  let levelUp=false;
+  while(p.trainingProgress>=4){
+   p.trainingProgress-=4;
+   if((p.ovr||70)<(p.potential||99)){
+    p.ovr=Math.min(p.potential||99,(p.ovr||70)+1);
+    const skill=skillByPos[p.pos];
+    if(skill){p.skills=p.skills||{};p.skills[skill]=Math.min(99,(p.skills[skill]||70)+1);}
+    levelUp=true;
+   }else{p.trainingProgress=0;break;}
+  }
+  gains.push({name:p.name,xp,levelUp,rookie:!!p.rookie,impact});
+ });
+ season.lastDevelopment=gains;
+ if(gains.some(g=>g.levelUp))teamMorale=Math.min(100,teamMorale+1);
+}
 function updatePlayerReputation(){
  season.reputation=season.reputation||{};
  Object.entries(matchStats.playerStats||{}).forEach(([name,st])=>{
@@ -850,6 +883,11 @@ function showPostgame(){
  html+='<div class="eyebrow" style="margin-top:14px">VALORACIÓN DEL CUERPO TÉCNICO</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
  const spotlight=getMatchSpotlight(currentOpponent(),season.week);
  if(spotlight){const margin=Math.abs(score-opponent);const ending=margin<=7?'Se decidió por una sola posesión.':won?'Portland respondió cuando más importaba.':'El equipo tendrá que aprender de esta noche y volver más fuerte.';html='<div class="panel" style="margin-top:12px;border-color:#ffffff30"><div class="eyebrow">'+spotlight.title+'</div><b>'+spotlight.line+'</b><div class="muted" style="margin-top:6px">'+ending+'</div></div>'+html;}
+ const development=(season.lastDevelopment||[]).filter(g=>g.xp>0);
+ if(development.length){
+  const highlights=development.sort((a,b)=>(b.levelUp?1:0)-(a.levelUp?1:0)||b.xp-a.xp).slice(0,4);
+  html+='<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">PROGRESIÓN DEL VESTUARIO</div>'+highlights.map(g=>'<div class="player"><div><b>'+g.name+(g.rookie?' · ROOKIE':'')+'</b><div class="muted">+'+g.xp+' XP por su participación y rendimiento</div></div><b>'+(g.levelUp?'NIVEL +1':'DESARROLLO')+'</b></div>').join('')+'</div>';
+ }
  document.getElementById('playerRatings').innerHTML=html;
 }
 function defend(strategy){
