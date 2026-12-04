@@ -710,7 +710,9 @@ function paintGame(){
  document.querySelectorAll('#game .panel button.choice').forEach(b=>{if(!b.closest('#defenseOptions') && !b.closest('#fourthOptions') && !b.textContent.includes('Reiniciar'))b.classList.toggle('hidden',defensePending);});
 }
 function averageSkill(p,keys,fallback=70){const values=keys.map(k=>p&&p.skills&&p.skills[k]).filter(v=>Number.isFinite(v));return values.length?values.reduce((a,b)=>a+b,0)/values.length:fallback;}
-function selectContributor(list,keys){if(!list.length)return null;return [...list].sort((a,b)=>averageSkill(b,keys)+(b.ovr||70)*.15+(b.energy||70)*.08-averageSkill(a,keys)-(a.ovr||70)*.15-(a.energy||70)*.08)[0];}
+function selectContributor(list,keys){if(!list.length)return null;matchStats.playerUsage=matchStats.playerUsage||{};return [...list].sort((a,b)=>{const score=p=>averageSkill(p,keys)+(p.ovr||70)*.15+(p.energy||70)*.18-Math.max(0,60-(p.energy||70))*.22-Math.min(8,matchStats.playerUsage[p.name]||0)*.65;return score(b)-score(a);})[0];}
+ function noteRotation(selected,list,keys){if(!selected||selected.emergency||list.length<2)return '';const natural=[...list].sort((a,b)=>averageSkill(b,keys)+(b.ovr||70)*.15-averageSkill(a,keys)-(a.ovr||70)*.15)[0];if(natural===selected)return '';const gap=averageSkill(natural,keys)+(natural.ovr||70)*.15-averageSkill(selected,keys)-(selected.ovr||70)*.15;return gap<9&&((natural.energy||70)-(selected.energy||70)>=12)?'Rotación inteligente: '+selected.name+' entra para mantener fresco al titular.':'Rotación: '+selected.name+' aprovecha su oportunidad.';}
+ function recordUsage(list){matchStats.playerUsage=matchStats.playerUsage||{};list.filter(p=>p&&!p.emergency).forEach(p=>matchStats.playerUsage[p.name]=(matchStats.playerUsage[p.name]||0)+1);}
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return;}
  if(!currentOpponent()){document.getElementById('feedback').textContent='Semana de descanso: no hay partido programado. Continúa la jornada desde el calendario.';return;}
@@ -724,6 +726,7 @@ function play(type){
  const qb=selectContributor(qbs,['throw','awareness']),rb=selectContributor(rbs,['speed','power']),ol=selectContributor(ols,['blocking','strength']);
  const wr=selectContributor(wrs,type==='deep'?['speed','route']:['route','awareness']);
  const involved=type==='run'?[rb,ol]:[qb,wr];
+ const rotationNote=[noteRotation(type==='run'?rb:wr,type==='run'?rbs:wrs,type==='run'?['speed','power']:type==='deep'?['speed','route']:['route','awareness'])].filter(Boolean).join(' ');recordUsage(involved);
  const avgEnergy=involved.reduce((n,p)=>n+(p.energy||70),0)/involved.length;
  const qbSkill=averageSkill(qb,['throw','awareness']),rbSkill=averageSkill(rb,['speed','power']),olSkill=averageSkill(ol,['blocking','strength']);
  const wrSkill=averageSkill(wr,type==='deep'?['speed','route']:['route','awareness']);
@@ -816,7 +819,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
+ document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  const won=score>opponent;
@@ -851,7 +854,7 @@ function showPostgame(){
 }
 function defend(strategy){
  if(!defensePending||gameOver)return;
- const lb=selectContributor(activePlayersForPositions(['LB']),['tackle','awareness']),cb=selectContributor(activePlayersForPositions(['CB']),['coverage','speed']);
+ const lbList=activePlayersForPositions(['LB']),cbList=activePlayersForPositions(['CB']);const lb=selectContributor(lbList,['tackle','awareness']),cb=selectContributor(cbList,['coverage','speed']);const rotationNote=[noteRotation(lb,lbList,['tackle','awareness']),noteRotation(cb,cbList,['coverage','speed'])].filter(Boolean).join(' ');recordUsage([lb,cb]);
  const energy=(lb.energy+cb.energy)/2;
  const tackle=averageSkill(lb,['tackle','awareness']),coverage=averageSkill(cb,['coverage','speed']);
  const pressure= strategy==='pressure';
@@ -882,7 +885,7 @@ function defend(strategy){
  }
  [lb,cb].forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-5);if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  defensePending=false;down=1;toGo=10;field=25;
- paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
+ paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
 }
 function specialTeams(choice){
  if(gameOver || down!==4)return;
