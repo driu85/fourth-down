@@ -17,6 +17,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;overflow-x:aut
 <div class="panel match"><div class="matchtop"><span class="eyebrow">Próximo partido</span><span class="pill">WEEK 1</span></div><div class="teams"><div><span class="teamicon">🐺</span><div class="teamname">PORTLAND<br>WOLVES</div></div><div class="vs">VS</div><div><span class="teamicon">✈️</span><div class="teamname" id="homeOpponentName">SEATTLE<br>PILOTS</div></div></div><div class="matchfoot"><div>🏟️ Estadio<b id="homeVenue">Timberline Field</b></div><div>🌧️ Ambiente<b id="homeWeather">Lluvia · 8 °C</b></div><div>🕒 Inicio<b>Domingo · 16:00</b></div></div><div class="muted" id="homeRivalBrief" style="font-size:13px;margin:10px 0 14px">Analiza al rival antes del kickoff.</div><button class="primary" onclick="show('game')">PREPARAR PARTIDO →</button></div>
 <div class="panel"><div class="eyebrow">Tu franquicia</div><h2 style="margin-top:6px">Portland Wolves</h2><div class="stats"><div class="stat"><strong>68</strong><span>VALORACIÓN</span></div><div class="stat"><strong>16</strong><span>FRANQUICIAS</span></div><div class="stat"><strong id="recordValue">0–0</strong><span>RÉCORD</span></div></div></div>
 <div class="panel" id="coachRelationship"><div class="eyebrow">RELACIÓN CON EL VESTUARIO</div><div style="display:flex;justify-content:space-between;align-items:center;margin:7px 0"><h2 style="margin:0">Confianza en el Head Coach</h2><b id="coachTrustValue">60/100</b></div><div class="energy" style="width:100%;height:8px"><i id="coachTrustBar" style="width:60%"></i></div><div class="muted" id="coachTrustLabel" style="margin-top:8px">El equipo está conociendo tu manera de dirigir.</div><div class="muted" style="margin-top:5px">La confianza crece con los resultados y se resiente en las malas rachas.</div></div>
+<div class="panel hidden" id="coachMeetingPanel"><div class="eyebrow">CHARLA PREVIA · HEAD COACH</div><h2 id="coachMeetingTitle" style="margin-top:7px">El vestuario te escucha</h2><p class="muted" id="coachMeetingStory"></p><button class="choice" id="coachMeetingOption0" onclick="chooseCoachMeeting(0)">Transmitir confianza</button><button class="choice" id="coachMeetingOption1" onclick="chooseCoachMeeting(1)">Exigir una respuesta</button><p class="muted" id="coachMeetingFeedback" style="margin:8px 0 0"></p></div>
 <div class="panel news"><div class="newsicon">📰</div><div><div class="eyebrow">Última hora</div><b>Comienza una nueva era en Portland</b><div class="muted">La afición espera mucho de su nuevo Head Coach.</div></div></div></section>
 <section id="draft" class="hidden"><div class="eyebrow">SCOUTING UNIVERSITARIO · SELECCIÓN DE NOVATOS</div><h1>Draft</h1><p class="muted">Construye el futuro de Portland con jóvenes talentos. Tres elecciones por temporada.</p><div id="draftBoard"></div><p id="draftFeedback" class="muted"></p></section><section id="medical" class="hidden"><div class="eyebrow">CUERPO MÉDICO · INFORME DE DISPONIBILIDAD</div><h1>Enfermería</h1><p class="muted">Lesiones, recuperación y decisiones de tratamiento.</p><div id="medicalReport"></div><div id="medicalFeedback" class="muted"></div></section><section id="roster" class="hidden"><div class="eyebrow">Construye tu equipo</div><h1>Plantilla</h1><p class="muted">La energía importa. Observa quién llega más fresco.</p><div class="panel" id="players"></div><div class="panel" id="chemistryPanel"></div></section>
 <section id="market" class="hidden"><div class="eyebrow">Scouting · Agencia libre</div><h1>Mercado de jugadores</h1><p class="muted">Refuerza la plantilla con el presupuesto de la franquicia. Los fichajes se mantienen al volver al juego.</p><div class="panel"><div class="eyebrow">Presupuesto disponible</div><h2 id="budgetValue" style="font-size:27px;margin:5px 0">$18,0 M</h2><div class="muted">Presupuesto de fichajes de Portland</div></div><div class="panel"><div class="eyebrow">Gestión salarial</div><div class="matchfoot"><div>Nómina anual<b id="payrollValue">$16,0 M</b></div><div>Límite salarial<b id="capValue">$25,0 M</b></div><div>Margen<b id="capRoom">$9,0 M</b></div></div></div><div id="marketPlayers"></div></section>
@@ -117,6 +118,48 @@ function updateCoachTrust(result){
  // Una plantilla que confía en su entrenador gestiona mejor una victoria; la desconfianza agrava una mala racha.
  if(result==='W'&&season.coachTrust>=80)teamMorale=Math.min(100,teamMorale+1);
  if(result==='L'&&season.coachTrust<20)teamMorale=Math.max(0,teamMorale-1);
+}
+function coachMeetingReason(){
+ const rival=currentOpponent();if(!rival)return null;
+ const spotlight=getMatchSpotlight(rival,season.week);
+ const trust=coachTrustValue();
+ if(teamMorale<40)return {title:'El grupo necesita un impulso',story:'La moral está baja. Antes de salir al campo, el vestuario necesita escuchar a su entrenador.'};
+ if(trust<35)return {title:'Una conversación necesaria',story:'Los últimos resultados han generado dudas. Tus jugadores esperan una señal clara de liderazgo.'};
+ if(spotlight)return {title:spotlight.title,story:spotlight.line+' Es el momento de unir al vestuario antes del kickoff.'};
+ const profile=getOpponentProfile();
+ if(season.week>=15)return {title:'La temporada entra en su recta final',story:'Cada partido pesa más. Una charla breve puede ayudar al equipo a mantener el foco.'};
+ if(profile&&profile.rating>=85)return {title:'Un desafío de máxima exigencia',story:rival+' llega como uno de los rivales más fuertes. El equipo necesita salir concentrado.'};
+ return null;
+}
+function renderCoachMeeting(){
+ const panel=document.getElementById('coachMeetingPanel');if(!panel)return;
+ const reason=coachMeetingReason(),key='week-'+season.week;
+ season.coachMeetings=Array.isArray(season.coachMeetings)?season.coachMeetings:[];
+ if(!reason||season.coachMeetings.includes(key)){panel.classList.add('hidden');return;}
+ panel.classList.remove('hidden');
+ document.getElementById('coachMeetingTitle').textContent=reason.title;
+ document.getElementById('coachMeetingStory').textContent=reason.story;
+ document.getElementById('coachMeetingFeedback').textContent='Elige el tono de tu mensaje. Solo podrás hacerlo una vez esta semana.';
+ document.getElementById('coachMeetingOption0').textContent='🤝 Transmitir confianza · +3 moral, +2 confianza';
+ document.getElementById('coachMeetingOption1').textContent='🔥 Exigir una respuesta · +1 confianza, +1 energía';
+}
+function chooseCoachMeeting(option){
+ const key='week-'+season.week;
+ season.coachMeetings=Array.isArray(season.coachMeetings)?season.coachMeetings:[];
+ if(season.coachMeetings.includes(key))return;
+ if(option===0){
+  teamMorale=Math.min(100,teamMorale+3);
+  season.coachTrust=Math.min(100,coachTrustValue()+2);
+  document.getElementById('coachMeetingFeedback').textContent='El mensaje une al grupo. Moral +3 · Confianza +2.';
+ }else{
+  season.coachTrust=Math.min(100,coachTrustValue()+1);
+  players.forEach(p=>{p.energy=Math.min(100,(p.energy||80)+1);});
+  document.getElementById('coachMeetingFeedback').textContent='El equipo responde al desafío. Confianza +1 · Energía +1 para la plantilla.';
+ }
+ season.coachMeetings.push(key);
+ saveFranchise();paintCoachTrust();paintRoster();
+ document.getElementById('coachMeetingOption0').disabled=true;
+ document.getElementById('coachMeetingOption1').disabled=true;
 }
 function paintCoachTrust(){
  const value=coachTrustValue(),number=document.getElementById('coachTrustValue'),bar=document.getElementById('coachTrustBar'),label=document.getElementById('coachTrustLabel');
@@ -308,6 +351,7 @@ function getMatchSpotlight(name,week){
  return null;
 }
 function paintSeason(){
+ renderCoachMeeting();
  paintCoachTrust();
  if(document.getElementById('leagueStandings'))renderLeague();
  const label=document.getElementById('seasonLabel');
