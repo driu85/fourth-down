@@ -960,6 +960,15 @@ function startNewSeason(){
   p.trainingProgress=Number.isFinite(p.trainingProgress)?p.trainingProgress:0;
   p.potential=p.potential||Math.min(96,Math.max((p.ovr||70)+4,88));
   const profile=aging[p.pos]||{decline:31,retire:37};
+  // La longevidad es una característica de carrera estable, no una tirada nueva cada temporada.
+  if(!Number.isFinite(p.careerLongevity)){
+   const elite=(p.ovr||70)>=88?1:0;
+   const durable=p.trait&&p.trait.id==='durable'?1:0;
+   const longCareer=['QB','K'].includes(p.pos)?1:0;
+   p.careerLongevity=Math.min(3,elite+durable+longCareer);
+  }
+  const declineAge=profile.decline+p.careerLongevity;
+  const retirementAge=profile.retire+p.careerLongevity;
   const xpGrowth=p.experience>=8?2:p.experience>=3?1:0;
   if(p.age<=24){
    const growth=Math.min(xpGrowth+(Math.random()<.35?1:0),Math.max(0,p.potential-(p.ovr||70)));
@@ -968,11 +977,21 @@ function startNewSeason(){
    if(p.age<=23&&p.experience>=8&&p.potential<99&&Math.random()<.3){
     p.potential=Math.min(99,p.potential+1);report.potential.push(p.name+' · potencial '+p.potential);
    }
-  }else if(p.age>=profile.decline){
-   const yearsOver=p.age-profile.decline;
-   const chance=Math.min(.9,.35+yearsOver*.12);
-   const decline=p.age>=profile.decline+4?2:(Math.random()<chance?1:0);
-   if(decline>0){p.ovr=Math.max(50,(p.ovr||70)-decline);Object.keys(p.skills||{}).forEach(k=>{p.skills[k]=Math.max(45,p.skills[k]-(p.age>=profile.decline+5&&Math.random()<.4?1:0));});report.declined.push(p.name+' −'+decline);}
+  }else if(p.age>=declineAge){
+   const yearsOver=p.age-declineAge;
+   const rating=p.ovr||70;
+   // Las estrellas y los jugadores resistentes conservan su nivel más tiempo;
+   // los jugadores ya muy castigados sufren un declive algo más acusado.
+   const durability=p.trait&&p.trait.id==='durable'?.12:0;
+   const starBuffer=rating>=88?.12:rating>=83?.06:0;
+   const lowRatingPenalty=rating<70?.12:0;
+   const chance=Math.max(.12,Math.min(.9,.35+yearsOver*.12-durability-starBuffer+lowRatingPenalty));
+   const decline=yearsOver>=5&&rating<78?2:(Math.random()<chance?1:0);
+   if(decline>0){
+    p.ovr=Math.max(50,rating-decline);
+    Object.keys(p.skills||{}).forEach(k=>{p.skills[k]=Math.max(45,p.skills[k]-(yearsOver>=6&&Math.random()<.4?1:0));});
+    report.declined.push(p.name+' −'+decline);
+   }
   }else if(xpGrowth>0&&p.age<=29){
    const growth=Math.min(1,Math.max(0,p.potential-(p.ovr||70)));
    if(growth){p.ovr=(p.ovr||70)+growth;report.improved.push(p.name+' +'+growth);}
@@ -990,7 +1009,6 @@ function startNewSeason(){
   p.experience=0;p.energy=100;p.fatigue=0;p.injury=null;p.recentlyRecovered=0;
   if(p.id&&Number.isFinite(p.contractYears)&&p.contractYears<90)p.contractYears=Math.max(0,p.contractYears-1);if(p.id&&signedContracts[p.id])signedContracts[p.id].years=p.contractYears;
   if(p.id&&Number.isFinite(p.contractYears)&&p.contractYears===0){report.expired=report.expired||[];report.expired.push(p.name+' queda libre');const deal=signedContracts[p.id]||{},salary=deal.salary||p.salary||1;if(!marketPool.some(m=>m.id===p.id))marketPool.push({id:p.id,name:p.name,pos:p.pos,age:p.age,energy:100,cost:Math.max(.5,Math.round(salary*.8*10)/10),salary,years:2,ovr:p.ovr,desc:'Agente libre · contrato anterior finalizado',skills:p.skills,generatedFreeAgent:true});signedIds=signedIds.filter(id=>id!==p.id);delete signedContracts[p.id];}
-  const retirementAge=profile.retire;
   if(p.age>=retirementAge&&Math.random()<Math.min(.88,.16+(p.age-retirementAge)*.16)){report.retired.push(p.name+' ('+p.pos+', '+p.age+' años)');}
  });
  const retiredNames=new Set(report.retired.map(x=>x.split(' (')[0]));const expiredNames=new Set((report.expired||[]).map(x=>x.split(' queda libre')[0]));
