@@ -611,7 +611,7 @@ const draftPositions=[
  {pos:'K',skills:['accuracy','power'],names:['Milo Bennett','Aiden Ross','Leo Murphy','Nolan Cruz']}
 ];
 function prospectProjection(p){const gap=(p.potential||p.ovr)-p.ovr;if(p.potential>=93)return 'Talento generacional · 93+';if(p.potential>=88)return 'Potencial alto · 88–92';if(p.potential>=82)return 'Futuro titular · 82–87';return gap<=6?'Techo limitado · hasta 81':'Proyecto de desarrollo · hasta 81';}
-function createDraftClass(){if(season.draftClass&&season.draftClass.length)return;const prospects=[];for(let i=0;i<16;i++){const group=draftPositions[i%draftPositions.length],base=65+Math.floor(Math.random()*13),roll=Math.random(),growth=roll<.12?19+Math.floor(Math.random()*5):roll<.38?13+Math.floor(Math.random()*6):roll<.82?8+Math.floor(Math.random()*7):3+Math.floor(Math.random()*6),potential=Math.min(97,base+growth),age=21+Math.floor(Math.random()*3),name=group.names[Math.floor(Math.random()*group.names.length)]+' '+(i+1);const skills={};group.skills.forEach(k=>skills[k]=Math.max(58,Math.min(92,base+Math.floor(Math.random()*13)-5)));prospects.push({id:'draft-'+season.seasonNumber+'-'+i,name,pos:group.pos,age,energy:100,ovr:base,potential,rookie:true,drafted:false,salary:0.6,contractYears:3,skills,scouted:false,identity:assignIdentity({rookie:true}),scouting:base>=75?'Primera ronda potencial':base>=70?'Proyecto interesante':'Apuesta de desarrollo'});}season.draftClass=prospects;season.draftPicksUsed=0;season.scoutingPoints=5;saveFranchise();}
+function createDraftClass(){if(season.draftClass&&season.draftClass.length)return;const prospects=[];for(let i=0;i<16;i++){const group=draftPositions[i%draftPositions.length],base=65+Math.floor(Math.random()*13),roll=Math.random(),growth=roll<.12?19+Math.floor(Math.random()*5):roll<.38?13+Math.floor(Math.random()*6):roll<.82?8+Math.floor(Math.random()*7):3+Math.floor(Math.random()*6),potential=Math.min(97,base+growth),age=21+Math.floor(Math.random()*3),name=group.names[Math.floor(Math.random()*group.names.length)]+' '+(i+1);const skills={};group.skills.forEach(k=>skills[k]=Math.max(58,Math.min(92,base+Math.floor(Math.random()*13)-5)));const arcRoll=Math.random(),developmentArc=arcRoll<.15?'fast':arcRoll<.30?'slow':arcRoll<.48?'late':'steady';prospects.push({id:'draft-'+season.seasonNumber+'-'+i,name,pos:group.pos,age,energy:100,ovr:base,potential,developmentArc,rookie:true,drafted:false,salary:0.6,contractYears:3,skills,scouted:false,identity:assignIdentity({rookie:true}),scouting:base>=75?'Primera ronda potencial':base>=70?'Proyecto interesante':'Apuesta de desarrollo'});}season.draftClass=prospects;season.draftPicksUsed=0;season.scoutingPoints=5;saveFranchise();}
 function scoutProspect(id){const p=(season.draftClass||[]).find(x=>x.id===id);if(!p||p.scouted||!Number.isFinite(season.scoutingPoints)||season.scoutingPoints<=0)return;p.scouted=true;p.potentialKnown=true;season.scoutingPoints--;const entries=Object.entries(p.skills||{}).sort((a,b)=>b[1]-a[1]);p.scoutReport='Fortaleza: '+(entries[0]?entries[0][0].toUpperCase()+' '+entries[0][1]:'sin datos')+'. '+(entries[1]?'Segunda habilidad: '+entries[1][0].toUpperCase()+' '+entries[1][1]+'. ':'')+'Informe de techo: '+prospectProjection(p)+'.';saveFranchise();renderDraft();document.getElementById('draftFeedback').textContent='Informe completado: '+p.name+'. Potencial estimado confirmado.';}
 function renderDraft(){
  const root=document.getElementById('draftBoard');if(!root)return;
@@ -837,7 +837,7 @@ function applyTrainingToPlayer(p,skill,config){
   p.skills[skill]=Math.min(99,(p.skills[skill]||70)+config.skill+(p.trait&&p.trait.id==='work'?1:0));
   p.experience=(p.experience||0)+1;
   p.trainingProgress=Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience-1)%4);
-  const developmentRate=p.rookie?1.25:((p.age||25)>=32?.75:1);
+  const developmentRate=(p.rookie||((p.age||25)<=25&&p.developmentArc))?(p.developmentArc==='fast'?1.5:p.developmentArc==='late'?1.35:p.developmentArc==='slow'?.85:1.25):((p.age||25)>=32?.75:1);
   p.trainingProgress+=developmentRate;
   if(p.trainingProgress>=4){if((p.ovr||70)<cap)p.ovr=Math.min(cap,(p.ovr||70)+1);p.trainingProgress-=4;}
  }
@@ -983,7 +983,8 @@ function startNewSeason(){
    if(rookieXP>=6||rookieImpact>=8){
     report.rookieBreakouts.push(p.name+' · '+p.pos+' · temporada prometedora');
     p.potential=Math.min(99,Math.max(p.potential||p.ovr,(p.ovr||70)+2));
-   }else if(rookieXP<=1&&rookieImpact<2){report.rookieSlowStarts.push(p.name+' · necesitará más tiempo');}
+    if(p.developmentArc==='fast'||p.developmentArc==='late'){const surprise=p.developmentArc==='fast'?5:3;p.potential=Math.min(99,p.potential+surprise);report.potential.push(p.name+' · talento emergente · techo +'+surprise);}
+   }else if(rookieXP<=1&&rookieImpact<2){if(p.developmentArc==='slow'){p.potential=Math.max((p.ovr||70)+2,(p.potential||p.ovr)-2);report.rookieSlowStarts.push(p.name+' · desarrollo más lento de lo esperado');}else{report.rookieSlowStarts.push(p.name+' · necesitará más tiempo');}}
    p.rookie=false;
   }
   p.experience=0;p.energy=100;p.fatigue=0;p.injury=null;p.recentlyRecovered=0;
