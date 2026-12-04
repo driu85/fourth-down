@@ -294,8 +294,8 @@ function paintCoachTrust(){
  if(number)number.textContent=value+'/100';
  if(bar)bar.style.width=value+'%';
  if(label)label.textContent=coachTrustLabel(value)+'. '+(value>=80?'Tus decisiones cuentan con respaldo.':value>=60?'El grupo responde bien a tu liderazgo.':value>=40?'La plantilla espera más regularidad.':value>=20?'Necesitas recuperar la confianza del equipo.':'Los resultados están poniendo tu liderazgo a prueba.');
-}
  paintTeamMorale();
+}
 function saveFranchise(){try{localStorage.setItem('fourthDownFranchise',JSON.stringify({budget,signedIds,signedContracts,freeAgents:marketPool.filter(p=>p.generatedFreeAgent),draftedPlayers:players.filter(p=>p.drafted),playerProgress:Object.fromEntries(players.map(p=>[p.name,{ovr:p.ovr,experience:p.experience||0,trainingProgress:Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience||0)%4),rookie:!!p.rookie,potential:p.potential||null,age:p.age||25,contractYears:p.contractYears??99,id:p.id||null,salary:p.salary||0,drafted:!!p.drafted,injury:p.injury||null,recentlyRecovered:p.recentlyRecovered||0,skills:p.skills,trait:p.trait,identity:p.identity}]))}));season.morale=teamMorale;localStorage.setItem("fourthDownSeason",JSON.stringify(season));}catch(e){}}
 function ensureChemistry(){season.bonds=Array.isArray(season.bonds)?season.bonds:[];const valid=new Set(players.map(p=>p.name));season.bonds=season.bonds.filter(b=>valid.has(b.a)&&valid.has(b.b));[['QB','WR'],['RB','OL · unidad'],['LB','CB']].forEach(([a,b])=>{if(season.bonds.some(x=>x.type===a+'-'+b))return;const first=players.find(p=>p.pos===a),second=players.find(p=>p.pos===b);if(first&&second)season.bonds.push({type:a+'-'+b,a:first.name,b:second.name,level:1,xp:0});});}
 function ensurePlayerGoals(){
