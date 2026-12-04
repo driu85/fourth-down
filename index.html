@@ -191,27 +191,34 @@ function updatePlayerGoals(){
  ensurePlayerGoals();
  season.playerAppearances=season.playerAppearances||{};
  Object.entries(matchStats.playerUsage||{}).forEach(([name,uses])=>{if(uses>0)season.playerAppearances[name]=(season.playerAppearances[name]||0)+1;});
+ const updates=[];
  season.playerGoals.forEach(goal=>{
-  if(goal.completed)return;
-  if(playerGoalProgress(goal)<goal.target)return;
-  goal.completed=true;goal.completedWeek=season.week;
-  const player=players.find(p=>p.name===goal.player);
-  if(goal.type==='rookie'||goal.type==='qb'){
-   if(player){player.experience=(player.experience||0)+3;player.trainingProgress=Number.isFinite(player.trainingProgress)?player.trainingProgress:((player.experience-3)%4);player.trainingProgress+=3;
-    if(player.trainingProgress>=4&&(player.ovr||70)<(player.potential||99)){player.trainingProgress-=4;player.ovr=Math.min(player.potential||99,(player.ovr||70)+1);const skill={QB:'throw',RB:'speed',WR:'route',LB:'tackle',CB:'coverage','OL · unidad':'blocking',K:'accuracy'}[player.pos];if(skill){player.skills=player.skills||{};player.skills[skill]=Math.min(99,(player.skills[skill]||70)+1);}}
+  const progress=Math.min(goal.target,playerGoalProgress(goal));
+  if(goal.completed){updates.push({player:goal.player,title:goal.title,progress:goal.target,target:goal.target,completed:true});return;}
+  if(progress>=goal.target){
+   goal.completed=true;goal.completedWeek=season.week;
+   const player=players.find(p=>p.name===goal.player);
+   if(goal.type==='rookie'||goal.type==='qb'){
+    if(player){player.experience=(player.experience||0)+3;player.trainingProgress=Number.isFinite(player.trainingProgress)?player.trainingProgress:((player.experience-3)%4);player.trainingProgress+=3;
+     if(player.trainingProgress>=4&&(player.ovr||70)<(player.potential||99)){player.trainingProgress-=4;player.ovr=Math.min(player.potential||99,(player.ovr||70)+1);const skill={QB:'throw',RB:'speed',WR:'route',LB:'tackle',CB:'coverage','OL · unidad':'blocking',K:'accuracy'}[player.pos];if(skill){player.skills=player.skills||{};player.skills[skill]=Math.min(99,(player.skills[skill]||70)+1);}}
+    }
+    if(goal.type==='qb')season.reputation=season.reputation||{},season.reputation[goal.player]=Math.min(100,(season.reputation[goal.player]||0)+2);
+    else season.leadership=season.leadership||{},season.leadership[goal.player]=Math.min(100,(season.leadership[goal.player]||0)+2);
+   }else{
+    season.leadership=season.leadership||{};season.leadership[goal.player]=Math.min(100,(season.leadership[goal.player]||0)+2);teamMorale=Math.min(100,teamMorale+2);
    }
-   if(goal.type==='qb')season.reputation=season.reputation||{},season.reputation[goal.player]=Math.min(100,(season.reputation[goal.player]||0)+2);
-   else season.leadership=season.leadership||{},season.leadership[goal.player]=Math.min(100,(season.leadership[goal.player]||0)+2);
-  }else{
-   season.leadership=season.leadership||{};season.leadership[goal.player]=Math.min(100,(season.leadership[goal.player]||0)+2);teamMorale=Math.min(100,teamMorale+2);
-  }
+   updates.push({player:goal.player,title:goal.title,progress:goal.target,target:goal.target,completed:true});
+  }else updates.push({player:goal.player,title:goal.title,progress,target:goal.target,completed:false});
  });
+ season.lastGoalUpdates=updates;
 }
 function paintPlayerGoals(){
  const root=document.getElementById('playerGoalsPanel');if(!root)return;
  ensurePlayerGoals();
  if(!season.playerGoals.length){root.innerHTML='<div class="eyebrow">OBJETIVOS INDIVIDUALES</div><p class="muted">Los objetivos aparecerán cuando haya jugadores disponibles para asumirlos.</p>';return;}
- root.innerHTML='<div class="eyebrow">OBJETIVOS INDIVIDUALES · TEMPORADA</div><h2 style="margin-top:5px">Retos del vestuario</h2>'+season.playerGoals.map(goal=>{
+ const latest=Array.isArray(season.lastGoalUpdates)?season.lastGoalUpdates:[];
+ const latestHtml=latest.length?'<div style="padding:9px 0;border-bottom:1px solid #ffffff15"><div class="eyebrow">SEGUIMIENTO · ÚLTIMA JORNADA</div>'+latest.map(item=>'<div class="muted" style="margin-top:5px"><b>'+item.player+'</b> · '+(item.completed?'objetivo cumplido ✓':item.progress+'/'+item.target+' · '+item.title)+'</div>').join('')+'</div>':'';
+ root.innerHTML='<div class="eyebrow">OBJETIVOS INDIVIDUALES · TEMPORADA</div><h2 style="margin-top:5px">Retos del vestuario</h2>'+latestHtml+season.playerGoals.map(goal=>{
   const progress=Math.min(goal.target,playerGoalProgress(goal)),pct=Math.round(progress/goal.target*100);
   return '<div style="padding:11px 0;border-bottom:1px solid #ffffff15"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+goal.player+' · '+goal.title+'</b><b style="color:'+(goal.completed?'var(--lime)':'white')+'">'+(goal.completed?'COMPLETADO':progress+'/'+goal.target)+'</b></div><div class="muted">'+goal.description+'</div><div class="energy" style="width:100%;height:7px"><i style="width:'+pct+'%"></i></div><div class="muted" style="margin-top:5px">'+(goal.completed?'✓ Recompensa conseguida': 'Recompensa: '+goal.reward)+'</div></div>';
  }).join('');
@@ -842,7 +849,7 @@ function startNewSeason(){
   const count=players.filter(p=>p.pos===pos).length;
   if(count<min)report.needs.push(pos+': faltan '+(min-count)+' jugador(es)');
  });
- season={seasonNumber:(season.seasonNumber||1)+1,week:1,wins:0,losses:0,ties:0,results:[],history:season.history||[],morale:teamMorale,seenEvents:[],playerStats:{},careerStats:season.careerStats||{},hallOfFame:season.hallOfFame||[],honorsByPlayer:season.honorsByPlayer||{},awards:null,trainingWeek:0,offenseTactic:'balanced',defenseTactic:'balanced',playoffsComplete:false,bonds:season.bonds||[],chemistryNews:season.chemistryNews||''};
+ season={seasonNumber:(season.seasonNumber||1)+1,week:1,wins:0,losses:0,ties:0,results:[],history:season.history||[],morale:teamMorale,seenEvents:[],playerStats:{},careerStats:season.careerStats||{},hallOfFame:season.hallOfFame||[],honorsByPlayer:season.honorsByPlayer||{},awards:null,trainingWeek:0,offenseTactic:'balanced',defenseTactic:'balanced',playoffsComplete:false,bonds:season.bonds||[],chemistryNews:season.chemistryNews||'',playerGoals:[],playerAppearances:{},lastGoalUpdates:[]};
  createDraftClass();
  saveFranchise();paintRoster();paintMarket();paintSeason();resetGame();
  document.getElementById('playoffButton').disabled=false;
