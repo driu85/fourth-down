@@ -148,7 +148,7 @@ function paintSeasonGoals(){
  const root=document.getElementById('seasonGoalsPanel');if(!root)return;
  root.innerHTML='<div class="eyebrow">OBJETIVOS DE TEMPORADA</div>'+ensureSeasonGoals().map(goal=>{
   const progress=seasonGoalProgress(goal),done=!!goal.completed,pct=Math.min(100,progress/goal.target*100);
-  return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+(done?'✓ ':'')+goal.title+'</b><span class="muted">'+progress+'/'+goal.target+'</span></div><div class="energy" style="width:100%;height:6px;margin:6px 0"><i style="width:'+pct+'%"></i></div><div class="muted">'+goal.detail+' · Premio: $'+goal.reward.toFixed(1)+' M y +'+goal.morale+' moral</div></div>';
+  return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px">'+(done?'✓ ':'')+goal.title+'</b><span class="muted">'+progress+'/'+goal.target+'</span></div><div class="energy" style="width:100%;height:6px;margin:6px 0"><i style="width:'+pct+'%"></i></div><div class="muted">'+(done?'OBJETIVO CUMPLIDO · RECOMPENSA ENTREGADA':goal.detail+' · Premio: $'+goal.reward.toFixed(1)+' M y +'+goal.morale+' moral')+'</div></div>';
  }).join('');
 }
 
