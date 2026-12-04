@@ -169,7 +169,7 @@ function paintFranchiseIdentity(){
 
 function ensureSponsorContract(){
  const seasonNo=season.seasonNumber||1;
- if(season.sponsorSeason===seasonNo&&season.sponsorName)return season.sponsor;
+ if(season.sponsorSeason===seasonNo&&season.sponsorName)return {base:season.sponsorBase,win:season.sponsorWinBonus,champion:season.sponsorChampionBonus};
  const identity=ensureFranchiseIdentity(),score=identity.prestige*.55+identity.fans*.45;
  const tier=score>=82?{name:'Apex Sports',level:'PATROCINADOR GLOBAL',base:.48,win:.24,champion:.65}:score>=68?{name:'Northstar Energy',level:'PATROCINADOR NACIONAL',base:.36,win:.18,champion:.5}:score>=52?{name:'Summit Athletics',level:'PATROCINADOR REGIONAL',base:.25,win:.12,champion:.35}:{name:'Portland Community Bank',level:'SOCIO LOCAL',base:.16,win:.08,champion:.2};
  const migrating=!Number.isFinite(season.sponsorSeason);
