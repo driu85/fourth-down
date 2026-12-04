@@ -837,8 +837,9 @@ function applyTrainingToPlayer(p,skill,config){
   p.skills[skill]=Math.min(99,(p.skills[skill]||70)+config.skill+(p.trait&&p.trait.id==='work'?1:0));
   p.experience=(p.experience||0)+1;
   p.trainingProgress=Number.isFinite(p.trainingProgress)?p.trainingProgress:((p.experience-1)%4);
-  p.trainingProgress++;
-  if(p.trainingProgress>=4){if((p.ovr||70)<cap)p.ovr=Math.min(cap,(p.ovr||70)+1);p.trainingProgress=0;}
+  const developmentRate=p.rookie?1.25:((p.age||25)>=32?.75:1);
+  p.trainingProgress+=developmentRate;
+  if(p.trainingProgress>=4){if((p.ovr||70)<cap)p.ovr=Math.min(cap,(p.ovr||70)+1);p.trainingProgress-=4;}
  }
  const durable=p.trait&&p.trait.id==='durable';const energyChange=config.energy<0&&durable?Math.ceil(config.energy*.5):config.energy;const fatigueCost=config.energy<0?Math.round((p.fatigue||0)*.045):0;p.energy=Math.max(20,Math.min(100,p.energy+energyChange-fatigueCost));if(config.energy<0)p.fatigue=Math.min(40,(p.fatigue||0)+1.2+(durable?-.4:0));else p.fatigue=Math.max(0,(p.fatigue||0)-2);
 }
