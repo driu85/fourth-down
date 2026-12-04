@@ -15,7 +15,7 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:flex;overflow-x:aut
 <main>
 <section id="home"><div class="coach"><div class="avatar">🏈</div><div><div class="eyebrow">Tu despacho · Head Coach</div><h1>Bienvenido, Coach</h1><div class="muted">Escribe tu propia historia.</div></div></div>
 <div class="panel match"><div class="matchtop"><span class="eyebrow">Próximo partido</span><span class="pill">WEEK 1</span></div><div class="teams"><div><span class="teamicon">🐺</span><div class="teamname">PORTLAND<br>WOLVES</div></div><div class="vs">VS</div><div><span class="teamicon">✈️</span><div class="teamname" id="homeOpponentName">SEATTLE<br>PILOTS</div></div></div><div class="matchfoot"><div>🏟️ Estadio<b id="homeVenue">Timberline Field</b></div><div>🌧️ Ambiente<b id="homeWeather">Lluvia · 8 °C</b></div><div>🕒 Inicio<b>Domingo · 16:00</b></div></div><div class="muted" id="homeRivalBrief" style="font-size:13px;margin:10px 0 14px">Analiza al rival antes del kickoff.</div><button class="primary" onclick="show('game')">PREPARAR PARTIDO →</button></div>
-<div class="panel"><div class="eyebrow">Tu franquicia</div><h2 style="margin-top:6px">Portland Wolves</h2><div class="stats"><div class="stat"><strong>68</strong><span>VALORACIÓN</span></div><div class="stat"><strong>16</strong><span>FRANQUICIAS</span></div><div class="stat"><strong id="recordValue">0–0</strong><span>RÉCORD</span></div></div><div id="franchiseIdentity"></div></div><div class="panel" id="seasonGoalsPanel"></div>
+<div class="panel"><div class="eyebrow">Tu franquicia</div><h2 style="margin-top:6px">Portland Wolves</h2><div class="stats"><div class="stat"><strong>68</strong><span>VALORACIÓN</span></div><div class="stat"><strong>16</strong><span>FRANQUICIAS</span></div><div class="stat"><strong id="recordValue">0–0</strong><span>RÉCORD</span></div></div><div id="franchiseIdentity"></div></div><div class="panel" id="seasonGoalsPanel"></div><div class="panel" id="sponsorPanel"></div>
 <div class="panel" id="coachRelationship"><div class="eyebrow">RELACIÓN CON EL VESTUARIO</div><div style="display:flex;justify-content:space-between;align-items:center;margin:7px 0"><h2 style="margin:0">Confianza en el Head Coach</h2><b id="coachTrustValue">60/100</b></div><div class="energy" style="width:100%;height:8px"><i id="coachTrustBar" style="width:60%"></i></div><div class="muted" id="coachTrustLabel" style="margin-top:8px">El equipo está conociendo tu manera de dirigir.</div><div class="muted" style="margin-top:5px">La confianza crece con los resultados y se resiente en las malas rachas.</div></div>
 <div class="panel hidden" id="coachMeetingPanel"><div class="eyebrow">CHARLA PREVIA · HEAD COACH</div><h2 id="coachMeetingTitle" style="margin-top:7px">El vestuario te escucha</h2><p class="muted" id="coachMeetingStory"></p><button class="choice" id="coachMeetingOption0" onclick="chooseCoachMeeting(0)">Transmitir confianza</button><button class="choice" id="coachMeetingOption1" onclick="chooseCoachMeeting(1)">Exigir una respuesta</button><p class="muted" id="coachMeetingFeedback" style="margin:8px 0 0"></p></div>
 <div class="panel news"><div class="newsicon">📰</div><div><div class="eyebrow">Última hora</div><b>Comienza una nueva era en Portland</b><div class="muted">La afición espera mucho de su nuevo Head Coach.</div></div></div></section>
@@ -165,6 +165,42 @@ function paintFranchiseIdentity(){
  const attraction=x.prestige*.55+x.fans*.45;
  const pull=attraction>=80?'Los agentes libres ven Portland como un destino prioritario.':attraction>=65?'La franquicia resulta atractiva para jugadores consolidados.':attraction>=45?'La reputación de Portland empieza a abrir puertas.':'La franquicia tendrá que convencer a los jugadores con su proyecto.';
  root.innerHTML='<div class="eyebrow">IDENTIDAD DE FRANQUICIA</div><div class="stats" style="margin-top:10px"><div class="stat"><strong>'+Math.round(x.prestige)+'</strong><span>PRESTIGIO</span></div><div class="stat"><strong>'+Math.round(x.fans)+'</strong><span>AFICIÓN</span></div></div><div class="muted" style="margin-top:8px"><b>'+franchisePrestigeLabel(x.prestige)+'</b> · '+fanSupportLabel(x.fans)+'</div><div class="muted" style="margin-top:5px">'+pull+'</div>';
+}
+
+function ensureSponsorContract(){
+ const seasonNo=season.seasonNumber||1;
+ if(season.sponsorSeason===seasonNo&&season.sponsorName)return season.sponsor;
+ const identity=ensureFranchiseIdentity(),score=identity.prestige*.55+identity.fans*.45;
+ const tier=score>=82?{name:'Apex Sports',level:'PATROCINADOR GLOBAL',base:.48,win:.24,champion:.65}:score>=68?{name:'Northstar Energy',level:'PATROCINADOR NACIONAL',base:.36,win:.18,champion:.5}:score>=52?{name:'Summit Athletics',level:'PATROCINADOR REGIONAL',base:.25,win:.12,champion:.35}:{name:'Portland Community Bank',level:'SOCIO LOCAL',base:.16,win:.08,champion:.2};
+ const migrating=!Number.isFinite(season.sponsorSeason);
+ season.sponsorSeason=seasonNo;season.sponsorName=tier.name;season.sponsorLevel=tier.level;
+ season.sponsorBase=tier.base;season.sponsorWinBonus=tier.win;season.sponsorChampionBonus=tier.champion;
+ season.sponsorPaidWeeks=migrating?(season.results||[]).map(x=>x.week):[];
+ if(!Number.isFinite(season.sponsorEarnings))season.sponsorEarnings=0;
+ season.sponsorChampionPaid=!!season.sponsorChampionPaid;
+ return tier;
+}
+function paySponsor(opponentName,result){
+ const sponsor=ensureSponsorContract(),week=season.week;
+ if(!opponentName||season.sponsorPaidWeeks.includes(week))return;
+ const payment=sponsor.base+(result==='W'?sponsor.win:0);
+ budget=Math.round((budget+payment)*10)/10;
+ season.sponsorEarnings=Math.round(((season.sponsorEarnings||0)+payment)*10)/10;
+ season.sponsorPaidWeeks.push(week);
+ season.lastSponsorPayment={week,amount:payment,result};
+}
+function paySponsorTitleBonus(){
+ const sponsor=ensureSponsorContract();
+ if(!season.champion||season.sponsorChampionPaid)return;
+ const bonus=sponsor.champion;
+ budget=Math.round((budget+bonus)*10)/10;
+ season.sponsorEarnings=Math.round(((season.sponsorEarnings||0)+bonus)*10)/10;
+ season.sponsorChampionPaid=true;season.lastSponsorPayment={week:'PLAYOFFS',amount:bonus,result:'CHAMPION'};
+}
+function paintSponsorPanel(){
+ const root=document.getElementById('sponsorPanel');if(!root)return;
+ const sponsor=ensureSponsorContract(),last=season.lastSponsorPayment;
+ root.innerHTML='<div class="eyebrow">ACUERDO COMERCIAL</div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div><h2 style="margin:0">'+season.sponsorName+'</h2><div class="muted">'+season.sponsorLevel+'</div></div><span class="pill">$'+season.sponsorBase.toFixed(2)+' M / partido</span></div><div class="stats" style="margin-top:10px"><div class="stat"><strong>$'+(season.sponsorEarnings||0).toFixed(2)+' M</strong><span>INGRESOS TOTALES</span></div><div class="stat"><strong>+$'+season.sponsorWinBonus.toFixed(2)+' M</strong><span>POR VICTORIA</span></div><div class="stat"><strong>$'+season.sponsorChampionBonus.toFixed(2)+' M</strong><span>PREMIO POR TÍTULO</span></div></div><div class="muted" style="margin-top:8px">'+(last?'Último ingreso: $'+last.amount.toFixed(2)+' M · '+(last.result==='W'?'Victoria':last.result==='CHAMPION'?'Campeones':'Partido disputado'):'Los ingresos se abonan automáticamente después de cada partido.')+'</div>';
 }
 function coachTrustValue(){if(!Number.isFinite(season.coachTrust))season.coachTrust=60;return Math.max(0,Math.min(100,season.coachTrust));}
 function coachTrustLabel(value){return value>=80?'EL VESTUARIO CREE EN TI':value>=60?'CONFIANZA SÓLIDA':value>=40?'GANÁNDOTE AL GRUPO':value>=20?'EL GRUPO TIENE DUDAS':'CONFIANZA EN RIESGO';}
@@ -481,6 +517,7 @@ function paintSeason(){
  paintCoachTrust();
  paintFranchiseIdentity();
  paintSeasonGoals();
+ paintSponsorPanel();
  if(document.getElementById('leagueStandings'))renderLeague();
  const label=document.getElementById('seasonLabel');
  if(label)label.textContent='SEASON '+String(season.seasonNumber||1).padStart(2,'0')+' · WEEK '+Math.min(season.week,18);
@@ -677,6 +714,7 @@ function finishWeek(){
   if(result==='W'&&players.some(p=>p.trait&&p.trait.id==='leader'))teamMorale=Math.min(100,teamMorale+2);
   if(result==='W')season.wins++;else if(result==='L')season.losses++;else season.ties++;
   season.results.push({week:season.week,opponent:op,score:score+'-'+opponent,result});
+  paySponsor(op,result);
   updateSeasonGoals();
   simulateLeagueWeek(op,result==='W',score,opponent);
  }else{simulateLeagueWeek(null,false,0,0);}
@@ -854,6 +892,7 @@ function runPlayoffs(){
  const summary=wins.map(x=>'<div class="week"><span>'+x.round+'</span><b class="tag">'+(x.won?'VICTORIA':'ELIMINADOS')+'</b></div>').join('')+(champion?'<h2>🏆 ¡CAMPEONES DE LA FOURTH DOWN LEAGUE!</h2>':'<p class="muted">La temporada termina aquí. El próximo año volveremos a luchar por el título.</p>');
  season.playoffsComplete=true;season.champion=champion;season.playoffWins=wins.filter(x=>x.won).length;season.playoffSummary=champion?'¡Campeones!':season.playoffWins+' rondas superadas.';
  updateSeasonGoals();
+ paySponsorTitleBonus();
  document.getElementById('playoffSummary').innerHTML=summary;
  document.getElementById('playoffButton').disabled=true;
  document.getElementById('offseasonButton').disabled=false;
