@@ -137,6 +137,7 @@ function renderCoachMeeting(){
  season.coachMeetings=Array.isArray(season.coachMeetings)?season.coachMeetings:[];
  if(!reason||season.coachMeetings.includes(key)){panel.classList.add('hidden');return;}
  panel.classList.remove('hidden');
+ document.getElementById('coachMeetingOption0').disabled=false;document.getElementById('coachMeetingOption1').disabled=false;
  document.getElementById('coachMeetingTitle').textContent=reason.title;
  document.getElementById('coachMeetingStory').textContent=reason.story;
  document.getElementById('coachMeetingFeedback').textContent='Elige el tono de tu mensaje. Solo podrás hacerlo una vez esta semana.';
