@@ -427,7 +427,7 @@ function renewPlayerContract(id){
  const newSalary=projectedRenewalSalary(p,deal),payroll=currentPayroll(),newPayroll=payroll-(deal.salary||0)+newSalary;
  const renewalCost=Math.round(newSalary*.8*10)/10;
  if(budget<renewalCost||newPayroll>salaryCap){document.getElementById('feedback').textContent=newPayroll>salaryCap?'La renovación superaría el límite salarial.':'No hay presupuesto suficiente para renovar este contrato.';return;}
- budget=Math.round((budget-renewalCost)*10)/10;deal.salary=newSalary;deal.years+=2;p.salary=newSalary;p.contractYears=deal.years;
+ budget=Math.round((budget-renewalCost)*10)/10;deal.salary=newSalary;deal.years+=2;p.salary=newSalary;const marketPlayer=marketPool.find(x=>x.id===id);if(marketPlayer)marketPlayer.salary=newSalary;p.contractYears=deal.years;
  saveFranchise();paintRoster();paintMarket();document.getElementById('feedback').textContent=p.name+' renueva por dos temporadas · salario anual 
 function signPlayer(id){
  const p=marketPool.find(x=>x.id===id);
