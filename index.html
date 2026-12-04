@@ -286,6 +286,9 @@ function updateLockerRoomMorale(result,margin,opponentName){
  if(result==='L'&&season.resultStreak<=-5)delta--;
  if(result==='W'&&teamMorale<35)delta++;
  if(result==='L'&&teamMorale>85)delta--;
+ const captain=lockerRoomCaptain();
+ if(result==='L'&&captain&&captain.leadership>=55)delta++;
+ if(result==='W'&&captain&&captain.leadership>=75)delta++;
  teamMorale=Math.max(0,Math.min(100,teamMorale+delta));
  season.lastMoraleChange={result,delta,streak:season.resultStreak,opponent:opponentName||''};
 }
@@ -351,7 +354,14 @@ function paintPlayerGoals(){
   return '<div style="padding:11px 0;border-bottom:1px solid #ffffff15"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+goal.player+' · '+goal.title+'</b><b style="color:'+(goal.completed?'var(--lime)':'white')+'">'+(goal.completed?'COMPLETADO':progress+'/'+goal.target)+'</b></div><div class="muted">'+goal.description+'</div><div class="energy" style="width:100%;height:7px"><i style="width:'+pct+'%"></i></div><div class="muted" style="margin-top:5px">'+(goal.completed?'✓ Recompensa conseguida': 'Recompensa: '+goal.reward)+'</div></div>';
  }).join('');
 }
-function paintChemistry(){ensureChemistry();const root=document.getElementById('chemistryPanel');if(!root)return;root.innerHTML='<div class="eyebrow">QUÍMICA DEL VESTUARIO</div><h2 style="margin-top:5px">Conexiones del equipo</h2>'+(season.bonds.length?season.bonds.map(b=>'<div class="week"><div><b>'+b.a+' + '+b.b+'</b><div class="muted">'+(b.type==='QB-WR'?'Conexión de pase':b.type==='RB-OL · unidad'?'Coordinación terrestre':'Comunicación defensiva')+'</div><div class="energy" style="width:130px"><i style="width:'+((b.level-1)*50+(b.xp/3)*50)+'%"></i></div></div><div style="text-align:right"><b>NIVEL '+b.level+'</b><div class="muted">'+(b.level>=3?'Conexión máxima':b.xp+'/3 progreso de conexión')+'</div></div></div>').join(''):'<p class="muted">Aún no hay suficientes jugadores para formar conexiones.</p>')+'<p class="muted">Las parejas mejoran jugando juntas. Una buena conexión aporta una pequeña ventaja en el campo.</p>';}
+function lockerRoomCaptain(){
+ return players.filter(p=>!p.injury).map(p=>({player:p,leadership:(season.leadership||{})[p.name]||0,score:((season.leadership||{})[p.name]||0)+(p.trait&&p.trait.id==='leader'?25:0)+((p.age||25)>=30?4:0)})).sort((a,b)=>b.score-a.score)[0]||null;
+}
+function captainInfluence(playersInvolved){
+ const captain=lockerRoomCaptain();if(!captain||!playersInvolved||!playersInvolved.some(p=>p&&p.name===captain.player.name))return 0;
+ return Math.min(.025,.008+captain.leadership*.00017);
+}
+function paintChemistry(){ensureChemistry();const root=document.getElementById('chemistryPanel');if(!root)return;const captain=lockerRoomCaptain();const leader=captain?captain.player:null;const leadership=captain?captain.leadership:0;root.innerHTML='<div class="eyebrow">QUÍMICA DEL VESTUARIO</div><h2 style="margin-top:5px">Conexiones del equipo</h2><div class="week"><div><b>🎖️ CAPITÁN · '+(leader?leader.name:'Sin designar')+'</b><div class="muted">'+(leader?leader.pos+' · '+leadership+'/100 liderazgo · '+(leader.trait&&leader.trait.id==='leader'?'Líder natural':'Referente del vestuario'):'La plantilla aún busca una voz de referencia')+'</div></div><div class="muted" style="text-align:right">'+(leadership>=70?'LIDERAZGO FUERTE':leadership>=40?'REFERENTE':'EN FORMACIÓN')+'</div></div>'+(season.bonds.length?season.bonds.map(b=>'<div class="week"><div><b>'+b.a+' + '+b.b+'</b><div class="muted">'+(b.type==='QB-WR'?'Conexión de pase':b.type==='RB-OL · unidad'?'Coordinación terrestre':'Comunicación defensiva')+'</div><div class="energy" style="width:130px"><i style="width:'+((b.level-1)*50+(b.xp/3)*50)+'%"></i></div></div><div style="text-align:right"><b>NIVEL '+b.level+'</b><div class="muted">'+(b.level>=3?'Conexión máxima':b.xp+'/3 progreso de conexión')+'</div></div></div>').join(''):'<p class="muted">Aún no hay suficientes jugadores para formar conexiones.</p>')+'<p class="muted">Las parejas mejoran jugando juntas. Su conexión aumenta la eficacia cuando participan ambos; el capitán aporta un pequeño impulso cuando interviene y ayuda a sostener la moral.</p>';}
 function updateChemistry(stats){ensureChemistry();let news=[];season.bonds.forEach(b=>{if(stats&&stats[b.a]&&stats[b.b]&&Object.values(stats[b.a]).some(v=>v>0)&&Object.values(stats[b.b]).some(v=>v>0)){b.xp=(b.xp||0)+1;if(b.xp>=3&&b.level<3){b.level++;b.xp=0;news.push(b.a+' y '+b.b+' han mejorado su conexión (nivel '+b.level+').');}}});if(news.length){season.chemistryNews=news.join(' ');teamMorale=Math.min(100,teamMorale+1);}}
 function paintRoster(){
  const stats=season.playerStats||{},career=season.careerStats||{};
@@ -1065,7 +1075,7 @@ function play(type){
  const qbSkill=averageSkill(qb,['throw','awareness']),rbSkill=averageSkill(rb,['speed','power']),olSkill=averageSkill(ol,['blocking','strength']);
  const wrSkill=averageSkill(wr,type==='deep'?['speed','route']:['route','awareness']);
  const bond=(season.bonds||[]).find(b=>involved.some(p=>p&&p.name===b.a)&&involved.some(p=>p&&p.name===b.b));
- const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0);
+ const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100;
  const fatiguePenalty=Math.max(0,75-avgEnergy)*.0035;
  let tactical=0;
  const offense=season.offenseTactic||'balanced';
@@ -1217,6 +1227,7 @@ function defend(strategy){
  if(venue.home)stopChance+=homeCrowdBonus()+.018;
  else stopChance-=.018;
  stopChance+=defensiveBond?(defensiveBond.level||1)*.007:0;
+ stopChance+=captainInfluence([lb,cb]);
  stopChance+=pressure?.07:-.015;
  if(quarter===4&&score>opponent&&clock<=480)stopChance+=.035;
  if(defensiveTactic===strategy)stopChance+=.065;
