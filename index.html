@@ -675,7 +675,7 @@ function startNewSeason(){
 }
 function show(page){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(page).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));window.scrollTo(0,0)}
 let score=0, opponent=0, down=1, toGo=10, field=42, quarter=1, clock=900, gameOver=false, defensePending=false;
-let matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0,playerStats:{}};
+let matchStats={plays:0,yards:0,touchdowns:0,defensiveStops:0,playerStats:{},playTypes:{short:0,run:0,deep:0}};
 function advanceClock(seconds){
  while(seconds>0 && !gameOver){
    if(seconds<clock){clock-=seconds;seconds=0;}
@@ -714,6 +714,9 @@ function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return;}
  if(!currentOpponent()){document.getElementById('feedback').textContent='Semana de descanso: no hay partido programado. Continúa la jornada desde el calendario.';return;}
  const options={short:{min:2,max:9,fail:.12,label:'Pase corto'},run:{min:-2,max:10,fail:.2,label:'Carrera'},deep:{min:0,max:28,fail:.39,label:'Pase profundo'}};
+ matchStats.playTypes=matchStats.playTypes||{short:0,run:0,deep:0};
+ const repeatedCount=matchStats.playTypes[type]||0;
+ const adaptationPenalty=Math.min(.075,Math.max(0,repeatedCount-1)*.025);
  const option=options[type];if(!option)return;
  const qbs=activePlayersForPositions(['QB']),rbs=activePlayersForPositions(['RB']),ols=activePlayersForPositions(['OL · unidad']),wrs=activePlayersForPositions(['WR']);
  const lbs=activePlayersForPositions(['LB']),cbs=activePlayersForPositions(['CB']);
@@ -788,7 +791,8 @@ function play(type){
  }
  let comebackBonus=0;
  if(quarter===4&&score<opponent){comebackBonus=clock<=120?.065:clock<=480?.035:0;}
- const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance-clutchBonus+venueEffect+momentSwing-comebackBonus));
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus));
+ matchStats.playTypes[type]=(matchStats.playTypes[type]||0)+1;
  matchStats.plays++;
  let yards=0,message='';
  if(Math.random()<failureChance){yards=type==='run'?-2:0;message=type==='run'?'La defensa lee la carrera y te frena.':type==='deep'?'Pase profundo incompleto. La defensa cierra el espacio y el riesgo no sale bien.':'Pase corto incompleto. La defensa anticipa la ruta.';}
@@ -811,7 +815,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+(exploitWeakness?' Has explotado el punto débil del rival.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
+ document.getElementById('feedback').textContent=message+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  const won=score>opponent;
@@ -863,16 +867,21 @@ function defend(strategy){
  const correctRead=(pressure&&offenseCounter==='run')||(!pressure&&offenseCounter==='pass');if(correctRead)stopChance+=.025;else if((pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'))stopChance-=.035;
  stopChance=Math.max(.08,Math.min(.72,stopChance));
  advanceClock(130+Math.floor(Math.random()*171));
+ const trailingLate=quarter===4&&opponent<score&&clock<=480;
+ const protectingLead=quarter===4&&opponent>score&&clock<=480;
+ if(trailingLate)stopChance-=.035;
+ if(protectingLead)stopChance+=.025;
+ stopChance=Math.max(.08,Math.min(.72,stopChance));
  const roll=Math.random();let message='';
  if(roll<stopChance){matchStats.defensiveStops++;if(pressure){addMatchStat(lb,'tackles',1);addMatchStat(lb,'sacks',1);message='¡SACK! '+lb.name+' supera la protección y derriba al quarterback.';}else{addMatchStat(cb,'tackles',1);addMatchStat(cb,'passDeflections',1);message='¡Pase defendido! '+cb.name+' gana el duelo y fuerza el despeje.';}if(defensiveBond)message+=' La comunicación entre '+lb.name+' y '+cb.name+' refuerza la defensa.';}
  else{
-  const explosiveChance=Math.max(.08,Math.min(.32,.19+(75-defensiveSkill)*.003+(70-energy)*.0015));
+  const explosiveChance=Math.max(.06,Math.min(.38,.19+(75-defensiveSkill)*.003+(70-energy)*.0015+(trailingLate?.09:0)-(protectingLead?.06:0)));
   if(Math.random()<explosiveChance){opponent+=7;message=(rival?currentOpponent():'El rival')+' encuentra un hueco y anota touchdown.';}
   else{opponent+=3;message=(rival?currentOpponent():'El rival')+' avanza lo suficiente para convertir un field goal.';}
  }
  [lb,cb].forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-5);if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  defensePending=false;down=1;toGo=10;field=25;
- paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
+ paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
 }
 function specialTeams(choice){
  if(gameOver || down!==4)return;
