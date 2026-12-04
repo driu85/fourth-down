@@ -88,6 +88,15 @@ function getOpponentProfile(){const name=currentOpponent();if(!name)return null;
 function opponentDifficulty(){const p=getOpponentProfile();return p?Math.max(-.12,Math.min(.12,(p.rating-78)*.009)):0;}
 function opponentWeaknessPlay(){const name=currentOpponent();return ({'Seattle Pilots':'run','Chicago Wolves':'deep','Detroit Motors':'short','Boston Harbors':'run','Pittsburgh Ironclads':'short','Denver Summit':'run','Salt Lake Yetis':'deep','Miami Sharks':'short','Atlanta Vipers':'run','Charlotte Crowns':'deep','Nashville Outlaws':'deep','Houston Comets':'run','Phoenix Scorpions':'short','San Diego Tritons':'short'})[name]||null;}
 function opponentChallengeLabel(rating){return rating<=75?'ASEQUIBLE':rating<=79?'EQUILIBRADO':rating<=83?'EXIGENTE':'ÉLITE';}
+function isHomeGame(week=season.week){return !!currentOpponent()&&(week%2===1);}
+function getMatchVenue(){
+ const rival=getOpponentProfile(),home=isHomeGame();
+ if(!rival)return {home:false,name:'Timberline Field',weather:'Día de descanso',effect:'Semana de recuperación',label:'DESCANSO'};
+ if(home)return {home:true,name:'Timberline Field',weather:'Fresco y despejado · 12 °C',effect:'La afición de Portland empuja al equipo en los momentos decisivos',label:'EN CASA'};
+ return {home:false,name:rival.venue,weather:rival.weather,effect:rival.venueEffect,label:'VISITANTE'};
+}
+function homeCrowdBonus(){const fans=ensureFranchiseIdentity().fans;return .012+fans*.00028;}
+
 
 let season={seasonNumber:1,week:1,wins:0,losses:0,ties:0,results:[],history:[],morale:70,seenEvents:[],playerStats:{},awards:null};
 let teamMorale=70,currentEvent=null,eventResolved=false;
@@ -530,7 +539,7 @@ function paintSeason(){
  const gameTitle=document.getElementById('gameTitle');
  if(gameTitle)gameTitle.textContent=next?'Wolves vs '+next:'Semana de descanso';
  const venue=document.getElementById('homeVenue'),weather=document.getElementById('homeWeather'),brief=document.getElementById('homeRivalBrief');
- if(profile){if(venue)venue.textContent=profile.venue;if(weather)weather.textContent=profile.weather;if(brief)brief.innerHTML='<b>'+profile.emoji+' '+profile.identity+'</b><br><b>RETO '+opponentChallengeLabel(profile.rating)+'</b> · NIVEL '+profile.rating+'<br>Fortaleza: '+profile.strength+' · Punto débil: '+profile.weakness+'<br>'+profile.venueEffect+'<br><b>RIVALIDAD</b> · '+rivalryLabel(next);}
+ if(profile){const stadium=getMatchVenue();if(venue)venue.textContent=stadium.name;if(weather)weather.textContent=stadium.weather;if(brief)brief.innerHTML='<b>'+profile.emoji+' '+profile.identity+'</b><br><b>RETO '+opponentChallengeLabel(profile.rating)+'</b> · NIVEL '+profile.rating+'<br><b>'+stadium.label+'</b> · '+stadium.effect+'<br>Fortaleza: '+profile.strength+' · Punto débil: '+profile.weakness+'<br><b>RIVALIDAD</b> · '+rivalryLabel(next);}
  else{if(venue)venue.textContent='Timberline Field';if(weather)weather.textContent='Día de descanso';if(brief)brief.textContent='Esta semana no hay partido. Aprovecha para preparar al equipo.';}
  const spotlight=getMatchSpotlight(next,season.week);if(brief&&spotlight)brief.innerHTML+='<br><br><b>🔥 '+spotlight.title+'</b><br>'+spotlight.line;
  const rivalryMoment=season.lastRivalryMoment;if(brief&&rivalryMoment)brief.innerHTML+='<br><br><b>ÚLTIMO CAPÍTULO · '+rivalryMoment.opponent.toUpperCase()+'</b><br>'+rivalryMoment.text;
@@ -1048,10 +1057,15 @@ function play(type){
  const rival=getOpponentProfile();let rivalResistance=opponentDifficulty()*.45;if(rival){if(rival.defense==='pressure'&&type!=='run')rivalResistance+=.035;if(rival.defense==='coverage'&&type==='deep')rivalResistance+=.055;if(rival.defense==='balanced'&&type==='short')rivalResistance+=.012;}
  const clutchBonus=quarter===4&&involved.some(p=>p&&p.trait&&p.trait.id==='clutch')?.035:0;
  let venueEffect=0,venueNote='';
- if(rival){
-  if(/viento|brisa/i.test(rival.weather)&&type==='deep'){venueEffect+=.035;venueNote=' · El viento dificulta el pase profundo';}
-  if(/nieve|frío intenso/i.test(rival.weather)&&type==='run'){venueEffect+=.018;venueNote=' · El terreno frío complica la carrera';}
-  if(/humedad alta|calor/i.test(rival.weather)){venueEffect+=.012;venueNote=' · El calor exige más al equipo';}
+ const venue=getMatchVenue();
+ if(rival&&!venue.home){
+  if(/viento|brisa/i.test(venue.weather)&&type==='deep'){venueEffect+=.035;venueNote=' · El viento dificulta el pase profundo';}
+  if(/nieve|frío intenso/i.test(venue.weather)&&type==='run'){venueEffect+=.018;venueNote=' · El terreno frío complica la carrera';}
+  if(/humedad alta|calor/i.test(venue.weather)){venueEffect+=.012;venueNote=' · El calor exige más al equipo';}
+ }else if(venue.home){
+  tactical+=homeCrowdBonus();
+  if(down===3||down===4)tactical+=.018;
+  venueNote=' · Timberline Field ruge con los Wolves';
  }
  let momentNote='',momentSwing=0;
  const highStakes=down===4||field>=85||(quarter===4&&clock<=180);
@@ -1172,6 +1186,9 @@ function defend(strategy){
  const defensiveTactic=season.defenseTactic||'balanced';
  const defensiveBond=(season.bonds||[]).find(b=>[lb.name,cb.name].includes(b.a)&&[lb.name,cb.name].includes(b.b));
  let stopChance=.31+(defensiveSkill-75)*.004+(energy-70)*.0025;
+ const venue=getMatchVenue();
+ if(venue.home)stopChance+=homeCrowdBonus()+.018;
+ else stopChance-=.018;
  stopChance+=defensiveBond?(defensiveBond.level||1)*.007:0;
  stopChance+=pressure?.07:-.015;
  if(quarter===4&&score>opponent&&clock<=480)stopChance+=.035;
