@@ -175,47 +175,52 @@ paintSchedule();
 const franchiseEvents=[["PRENSA","Una pregunta incómoda","Un periodista cuestiona públicamente la titularidad de tu quarterback.","Respaldar al QB","Exigirle más en privado","El vestuario agradece tu lealtad.",{"morale":5},{"morale":-2,"energy":4}],["VESTUARIO","El rookie pide una oportunidad","Un joven destaca en los entrenamientos y pide más minutos.","Darle protagonismo","Mantener la jerarquía","La promesa gana confianza.",{"morale":4,"energy":2},{"morale":1}],["NEGOCIOS","Oferta de patrocinio","Una empresa local ofrece una prima por más presencia pública.","Aceptar el acuerdo","Proteger la concentración","La franquicia recibe una inyección económica.",{"budget":1.2,"morale":1},{"morale":3}],["PREPARACIÓN","Semana de piernas cargadas","El preparador físico detecta fatiga acumulada en varios titulares.","Reducir la carga","Mantener la intensidad","Los jugadores recuperan energía.",{"energy":9,"morale":1},{"energy":-3,"morale":3}],["AFICIÓN","La afición organiza una visita","Los seguidores quieren visitar el entrenamiento para animar al equipo.","Abrir las puertas","Entrenar a puerta cerrada","La conexión con la ciudad fortalece al vestuario.",{"morale":5,"energy":-1},{"morale":-1,"energy":2}],["LIDERAZGO","Tensión entre dos titulares","Dos jugadores discuten por una responsabilidad dentro del campo.","Mediar entre ambos","Dejar que lo resuelvan","La conversación rebaja la tensión.",{"morale":4},{"morale":-3}],["COMUNIDAD","Invitación solidaria","Un hospital infantil invita a varios jugadores a una jornada con familias.","Participar con el equipo","Enviar solo a los capitanes","La ciudad se vuelca con los Wolves.",{"budget":-0.2,"morale":6},{"morale":2}],["INSTALACIONES","Nuevo material de entrenamiento","El staff recomienda renovar parte del equipamiento.","Invertir en material","Aplazar la compra","La inversión mejora la preparación diaria.",{"budget":-0.8,"energy":5,"morale":3},{"budget":0.3,"morale":-1}],["ANÁLISIS","Horas extra de vídeo","El coordinador ofensivo detecta patrones en la defensa rival.","Estudiar el vídeo juntos","Mantener la rutina","La sesión mejora la coordinación ofensiva.",{"energy":-2,"morale":3},{"energy":2}],["CUERPO MÉDICO","Una molestia en el entrenamiento","Un titular nota una sobrecarga leve y el equipo médico recomienda prudencia.","Dar descanso preventivo","Trabajo individual suave","Evitas forzar la situación.",{"energy":5,"morale":1},{"energy":1}],["GESTIÓN","Un veterano pide revisar su contrato","Un jugador importante considera que merece una mejora salarial.","Ofrecer una prima","Aplazar la negociación","El veterano se siente valorado.",{"budget":-0.6,"morale":4},{"morale":-3}],["PREPARACIÓN","Se espera mal tiempo","La previsión anuncia lluvia y viento para el próximo encuentro.","Practicar bajo la lluvia","Mantener el plan habitual","El equipo se adapta a condiciones difíciles.",{"energy":-2,"morale":3},{"energy":1}],["SCOUTING","Un ojeador trae un informe","El departamento de scouting encuentra un jugador interesante.","Pagar un informe detallado","Esperar más información","El análisis mejora tus opciones de fichar.",{"budget":-0.3,"morale":1},{"budget":0.2}],["PRENSA","Una derrota bajo los focos","La prensa local exige explicaciones tras el último resultado.","Asumir la responsabilidad","Señalar los errores del equipo","Proteges al vestuario y refuerzas tu liderazgo.",{"morale":5},{"morale":-5}],["LOGÍSTICA","Problemas con el viaje","La compañía ofrece una alternativa más cómoda para el desplazamiento.","Pagar el traslado mejorado","Mantener el viaje previsto","El equipo llega más descansado.",{"budget":-0.5,"energy":4},{"budget":0.2}],["LIDERAZGO","Elección del capitán","Varios jugadores creen que ha llegado el momento de renovar la capitanía.","Abrir una votación","Mantener al capitán actual","El vestuario siente que su voz cuenta.",{"morale":4},{"morale":1}],["CANTERA","La cantera pide atención","El entrenador juvenil solicita una sesión conjunta con los profesionales.","Organizar un entrenamiento mixto","Centrarse en el primer equipo","Los jóvenes se motivan y comparten experiencia.",{"morale":4,"energy":-1},{"energy":2}],["RENDIMIENTO","Nuevo plan de nutrición","El nutricionista propone ajustar comidas e hidratación.","Aprobar el plan","Mantener el plan actual","El equipo recibe un pequeño impulso físico.",{"budget":-0.4,"energy":5},{"energy":0}],["ESTADIO","Una grada quiere hacer historia","Los aficionados preparan un mosaico y una bienvenida especial.","Apoyar la iniciativa","Dejarlo en manos de la afición","La energía de la grada contagia al vestuario.",{"budget":-0.2,"morale":5},{"morale":2}],["TECNOLOGÍA","Una nueva herramienta de análisis","El analista propone una suscripción para estudiar tendencias y cargas.","Aprobar la herramienta","Seguir con los métodos actuales","El staff gana recursos para preparar encuentros.",{"budget":-0.7,"morale":2},{"budget":0.1}]].map((e,i)=>({id:'event'+i,cat:e[0],title:e[1],story:e[2],a:e[3],b:e[4],ad:e[5],ae:e[6],be:e[7]}));
 function queuePlayerStory(){
  season.playerStories=Array.isArray(season.playerStories)?season.playerStories:[];
- const stats=matchStats.playerStats||{};
+ season.storyHistory=Array.isArray(season.storyHistory)?season.storyHistory:[];
+ const stats=matchStats.playerStats||{},usage=matchStats.playerUsage||{};
  const impactOf=st=>(st.passingTD||0)*12+(st.rushingTD||0)*12+(st.receivingTD||0)*12+(st.sacks||0)*7+(st.fieldGoals||0)*4+(st.receptions||0)*1.5+(st.rushingYards||0)*.06+(st.receivingYards||0)*.06+(st.passingYards||0)*.018+(st.tackles||0)*1.2+(st.passDeflections||0)*2+(st.runBlocks||0)*1.5;
- const candidates=players.map(p=>({p,stats:stats[p.name]||{},score:impactOf(stats[p.name]||{})})).filter(x=>x.score>0||x.p.rookie);
- if(!candidates.length||Math.random()>.42)return false;
- candidates.sort((a,b)=>b.score-a.score);
- const featured=candidates[Math.floor(Math.random()*Math.min(3,candidates.length))];
- const p=featured.p,st=featured.stats,identity=p.identity&&p.identity.title||'';
- const rookie=!!p.rookie,veteran=(p.age||0)>=29||(p.experience||0)>=8;
- const touchdowns=(st.passingTD||0)+(st.rushingTD||0)+(st.receivingTD||0);
- const yards=(st.passingYards||0)+(st.rushingYards||0)+(st.receivingYards||0);
- const defensive=(st.sacks||0)>0||(st.tackles||0)>=4||(st.passDeflections||0)>0;
- let title='',story='',effect='';
- if(rookie&&(touchdowns>0||yards>=45||featured.score>=5)){
-  title=identity==='Estudioso del juego'?'Un rookie que aprende deprisa':'La promesa empieza a brillar';
-  story=p.name+' está convirtiendo su primera temporada en una declaración de intenciones. '+(identity==='Atleta explosivo'?'Su explosividad ya se nota en cada jugada.':identity==='Obrero incansable'?'Su trabajo diario empieza a dar frutos.':identity==='Competidor'?'Su carácter competitivo ha impresionado a los veteranos.':'El vestuario ve en él a alguien con un futuro especial.');
-  p.experience=(p.experience||0)+1;teamMorale=Math.min(100,teamMorale+2);effect='El rookie gana +1 XP y el equipo +2 de moral.';
- }else if(touchdowns>=2||featured.score>=12){
-  title=identity==='Competidor feroz'?'Cuando el partido se decide':'Una actuación que deja huella';
-  story=p.name+' ha firmado un encuentro que no pasa desapercibido. '+(identity==='Líder silencioso'?'Sin levantar la voz, ha marcado el camino con su rendimiento.':identity==='Carismático'?'Su energía ha levantado a todo el grupo.':identity==='Profesional ejemplar'?'Su preparación y disciplina han tenido recompensa.':'En los momentos importantes, sus compañeros han podido contar con él.');
-  teamMorale=Math.min(100,teamMorale+2);effect='Su actuación refuerza al vestuario: +2 de moral.';
- }else if(veteran&&featured.score>0){
-  title=identity==='Mentor'?'El ejemplo de un veterano':'La experiencia cuenta';
-  story=p.name+' sigue siendo una referencia para Portland. '+(identity==='Mentor'?'Después del partido se ha quedado trabajando con los más jóvenes.':identity==='Competidor feroz'?'Su intensidad demuestra que todavía no ha dicho su última palabra.':'Su experiencia y regularidad ayudan al equipo a mantener el rumbo.');
-  p.experience=(p.experience||0)+1;effect='El veterano suma +1 XP.';
- }else if(defensive){
-  title='Orgullo de la defensa';
-  story=p.name+' ha hecho el trabajo menos vistoso y más necesario. Sus compañeros destacan su entrega y su capacidad para sostener al equipo.';
-  teamMorale=Math.min(100,teamMorale+1);effect='La defensa gana confianza: +1 de moral.';
- }else{
-  title=identity==='Obrero incansable'?'El trabajo que no sale en las estadísticas':identity==='Carismático'?'El ánimo del vestuario':'Un compañero en quien confiar';
-  story=p.name+' sigue construyendo su lugar en Portland. '+(identity==='Obrero incansable'?'Su constancia en los entrenamientos no pasa desapercibida.':identity==='Estudioso del juego'?'Su atención al detalle está ayudando a sus compañeros a preparar mejor cada partido.':identity==='Mentor'?'Ha dedicado tiempo a orientar a los jugadores más jóvenes.':'Su compromiso diario fortalece la unión del grupo.');
-  teamMorale=Math.min(100,teamMorale+1);effect='El ambiente del equipo mejora: +1 de moral.';
+ const played=players.map(p=>({p,st:stats[p.name]||{},score:impactOf(stats[p.name]||{}),uses:usage[p.name]||0}));
+ const stories=[];
+ const add=(id,player,title,story,effect,apply)=>{if(!season.storyHistory.includes(id))stories.push({id,player,title,story,effect,apply});};
+ // Un suplente que aprovecha sus oportunidades.
+ played.filter(x=>x.uses>0&&x.uses<=3&&x.score>=3).forEach(x=>{
+  const depth=played.filter(y=>y.p.pos===x.p.pos&&y.p.name!==x.p.name&&y.uses>x.uses).length;
+  if(depth)add('breakout:'+x.p.name,x.p.name,'Un suplente pide paso',x.p.name+' ha aprovechado cada oportunidad y empieza a reclamar más protagonismo en la rotación.','Gana confianza: +2 de energía y +1 de liderazgo.',()=>{x.p.energy=Math.min(100,(x.p.energy||80)+2);season.leadership=season.leadership||{};season.leadership[x.p.name]=Math.min(100,(season.leadership[x.p.name]||0)+1);});
+ });
+ // Un veterano ejerce de mentor con un jugador joven.
+ const mentors=players.filter(p=>(p.identity&&p.identity.title==='Mentor'||p.trait&&p.trait.id==='leader')&&(p.age||25)>=27);
+ const rookies=players.filter(p=>p.rookie||(p.age||25)<=22);
+ if(mentors.length&&rookies.length){
+  const mentor=mentors[0],rookie=rookies.find(p=>p.name!==mentor.name);
+  if(rookie)add('mentor:'+mentor.name+':'+rookie.name,mentor.name,'Un consejo a tiempo',mentor.name+' se ha acercado a '+rookie.name+' para compartir su experiencia y ayudarle a adaptarse al ritmo profesional.','El rookie gana +1 XP y +2 de energía.',()=>{rookie.experience=(rookie.experience||0)+1;rookie.energy=Math.min(100,(rookie.energy||80)+2);});
  }
- season.playerStories.push({week:Math.max(1,season.week-1),player:p.name,title,story});
+ // Un jugador importante recupera confianza tras un partido discreto.
+ played.filter(x=>x.uses>=2&&x.score<1&&(season.reputation||{})[x.p.name]>=5).forEach(x=>{
+  add('bounceback:'+x.p.name,x.p.name,'Un compañero necesita confianza',x.p.name+' ha tenido una jornada complicada. El cuerpo técnico y sus compañeros le recuerdan que una mala tarde no define su temporada.','Recupera confianza: +2 de energía y +1 de moral.',()=>{x.p.energy=Math.min(100,(x.p.energy||80)+2);teamMorale=Math.min(100,teamMorale+1);});
+ });
+ // Competencia sana entre dos jugadores de la misma posición.
+ const groups={};
+ played.forEach(x=>{if(x.uses>0){groups[x.p.pos]=groups[x.p.pos]||[];groups[x.p.pos].push(x);}});
+ Object.entries(groups).forEach(([pos,list])=>{
+  if(list.length<2)return;
+  list.sort((a,b)=>b.score-a.score);
+  const leader=list[0],challenger=list[1];
+  if(leader.score>=4&&challenger.uses>0)add('competition:'+pos+':'+leader.p.name+':'+challenger.p.name,leader.p.name,'La competencia eleva el nivel',leader.p.name+' y '+challenger.p.name+' saben que compiten por minutos. La tensión se está convirtiendo en una motivación positiva para entrenar mejor.','La competencia fortalece al grupo: +1 de moral.',()=>{teamMorale=Math.min(100,teamMorale+1);});
+ });
+ // Una actuación destacada genera una historia breve si no hay otra más contextual.
+ played.filter(x=>x.score>=12).forEach(x=>add('impact:'+x.p.name,x.p.name,'Una actuación que deja huella',x.p.name+' ha firmado un encuentro que no pasa desapercibido. Su rendimiento ha levantado el ánimo de sus compañeros.','El vestuario gana confianza: +2 de moral.',()=>{teamMorale=Math.min(100,teamMorale+2);}));
+ if(!stories.length||Math.random()>.34)return false;
+ const chosen=stories[Math.floor(Math.random()*stories.length)];
+ chosen.apply();
+ season.storyHistory.push(chosen.id);
+ if(season.storyHistory.length>100)season.storyHistory=season.storyHistory.slice(-100);
+ season.playerStories.push({week:Math.max(1,season.week-1),player:chosen.player,title:chosen.title,story:chosen.story,id:chosen.id});
  if(season.playerStories.length>30)season.playerStories=season.playerStories.slice(-30);
- saveFranchise();paintSeason();
+ saveFranchise();paintSeason();paintRoster();
  document.getElementById('eventCategory').textContent='HISTORIA DEL VESTUARIO';
  document.getElementById('eventWeek').textContent='WEEK '+Math.min(season.week-1,18);
- document.getElementById('eventTitle').textContent=title;
- document.getElementById('eventStory').textContent=story;
- document.getElementById('eventFeedback').textContent=effect;
+ document.getElementById('eventTitle').textContent=chosen.title;
+ document.getElementById('eventStory').textContent=chosen.story;
+ document.getElementById('eventFeedback').textContent=chosen.effect;
  document.getElementById('eventChoices').innerHTML='<button class="primary" onclick="continuePlayerStory()">CONTINUAR →</button>';
  show('events');
  return true;
