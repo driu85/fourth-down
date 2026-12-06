@@ -826,6 +826,14 @@ const trainingPrograms=[
  {pos:'OL · unidad',label:'Línea ofensiva',skill:'blocking',skillLabel:'Bloqueo',emoji:'🧱'},
  {pos:'K',label:'Kicker',skill:'accuracy',skillLabel:'Precisión de golpeo',emoji:'🥅'}
 ];
+function applyScoutingGamePlan(){
+ const rival=getOpponentProfile();if(!rival)return;
+ const weakness=opponentWeaknessPlay();
+ season.offenseTactic=weakness==='run'?'run':weakness==='short'||weakness==='deep'?'pass':'balanced';
+ season.defenseTactic=rival.offense==='pass'?'coverage':rival.offense==='run'?'pressure':'balanced';
+ saveFranchise();renderPreparation();
+ const feedback=document.getElementById('feedback');if(feedback)feedback.textContent='Plan de partido aplicado: '+({run:'juego terrestre',pass:'ataque aéreo',balanced:'ataque equilibrado'}[season.offenseTactic])+' y '+({pressure:'presión',coverage:'cobertura',balanced:'defensa equilibrada'}[season.defenseTactic])+'.';
+}
 function renderScoutingReport(){
  const root=document.getElementById('scoutingPanel');if(!root)return;
  const rival=getOpponentProfile();
@@ -836,7 +844,7 @@ function renderScoutingReport(){
  const playLabel={run:'Carrera',short:'Pase corto',deep:'Pase profundo'}[weakness]||'Ataque equilibrado';
  const response={run:'pressure',pass:'coverage',balanced:'balanced'}[rival.offense]||'balanced';
  const defenseLabel={pressure:'Presión al quarterback',coverage:'Cobertura',balanced:'Defensa equilibrada'}[response];
- root.innerHTML='<div class="panel"><div class="matchtop"><span class="eyebrow">INFORME DEL RIVAL · WEEK '+season.week+'</span><span class="pill">'+opponentChallengeLabel(rival.rating)+'</span></div><h2 style="margin-top:8px">'+rival.emoji+' '+currentOpponent()+' · '+rival.rating+'/100</h2><p class="muted">'+rival.identity+'</p><div class="stats"><div class="stat"><strong style="font-size:13px">'+offense+'</strong><span>ATAQUE</span></div><div class="stat"><strong style="font-size:13px">'+defense+'</strong><span>DEFENSA</span></div><div class="stat"><strong style="font-size:13px">'+rival.weather+'</strong><span>CONDICIONES</span></div></div><div class="matchfoot" style="margin-top:12px"><div>💪 Fortaleza<b>'+rival.strength+'</b></div><div>🎯 Punto débil<b>'+rival.weakness+'</b></div></div><div style="margin-top:13px;padding:12px;border-radius:11px;background:#ffffff09"><div class="eyebrow">CLAVES DEL PARTIDO</div><b>En ataque: '+playLabel+'</b><div class="muted">En defensa: '+defenseLabel+'</div><div class="muted" style="margin-top:5px">🏟️ '+rival.venue+' · '+rival.venueEffect+'</div></div></div>';
+ root.innerHTML='<div class="panel"><div class="matchtop"><span class="eyebrow">INFORME DEL RIVAL · WEEK '+season.week+'</span><span class="pill">'+opponentChallengeLabel(rival.rating)+'</span></div><h2 style="margin-top:8px">'+rival.emoji+' '+currentOpponent()+' · '+rival.rating+'/100</h2><p class="muted">'+rival.identity+'</p><div class="stats"><div class="stat"><strong style="font-size:13px">'+offense+'</strong><span>ATAQUE</span></div><div class="stat"><strong style="font-size:13px">'+defense+'</strong><span>DEFENSA</span></div><div class="stat"><strong style="font-size:13px">'+rival.weather+'</strong><span>CONDICIONES</span></div></div><div class="matchfoot" style="margin-top:12px"><div>💪 Fortaleza<b>'+rival.strength+'</b></div><div>🎯 Punto débil<b>'+rival.weakness+'</b></div></div><div style="margin-top:13px;padding:12px;border-radius:11px;background:#ffffff09"><div class="eyebrow">CLAVES DEL PARTIDO</div><b>En ataque: '+playLabel+'</b><div class="muted">En defensa: '+defenseLabel+'</div><div class="muted" style="margin-top:5px">🏟️ '+rival.venue+' · '+rival.venueEffect+'</div><button class="primary" style="width:100%;margin-top:12px" onclick="applyScoutingGamePlan()">🎯 APLICAR PLAN RECOMENDADO</button><div class="muted" style="margin-top:6px">Puedes cambiar las tácticas manualmente cuando quieras.</div></div></div>';
 }
 function renderPreparation(){
  const root=document.getElementById('trainingPanel');if(!root)return;
