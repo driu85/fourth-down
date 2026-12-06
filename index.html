@@ -7577,7 +7577,10 @@ function play(type){
  let comebackBonus=0;
  if(quarter===4&&score<opponent){comebackBonus=clock<=120?.065:clock<=480?.035:0;}
  const moraleEffect=teamMorale>=80?-.025:teamMorale<35?.025:0;
- const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus+moraleEffect));
+ const rivalry=getRivalry(currentOpponent());
+ const rivalryClutch=quarter===4&&highStakes?(rivalry.streak<=-2?-.025:rivalry.streak>=2?.015:0):0;
+ if(rivalryClutch<0)momentNote+=' La sed de revancha impulsa a Portland.';else if(rivalryClutch>0)momentNote+=' El rival quiere romper la racha de Portland.';
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus+moraleEffect+rivalryClutch));
  matchStats.playTypes[type]=(matchStats.playTypes[type]||0)+1;
  matchStats.plays++;
  let yards=0,message='';
