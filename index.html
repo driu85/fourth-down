@@ -1180,6 +1180,7 @@ function paintGame(){
   else if(score<opponent)hint+=' · Última oportunidad: necesitamos anotar.';
   else hint+=' · Mantén la calma: protege el resultado.';
  }
+ if(!defensePending)document.getElementById('tacticalHint').textContent=hint;
  document.getElementById('fourthOptions').classList.toggle('hidden',down!==4 || gameOver || defensePending);
  document.getElementById('defenseOptions').classList.toggle('hidden',!defensePending || gameOver);
  document.querySelectorAll('#game .panel button.choice').forEach(b=>{if(!b.closest('#defenseOptions') && !b.closest('#fourthOptions') && !b.textContent.includes('Reiniciar'))b.classList.toggle('hidden',defensePending);});
