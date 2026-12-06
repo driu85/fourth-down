@@ -1171,9 +1171,12 @@ function paintGame(){
  const fgButton=document.getElementById('fieldGoalChoice'),puntButton=document.getElementById('puntChoice');
  if(fgButton&&puntButton){
   const kickDistance=117-field;
-  fgButton.textContent='🥅 Field goal · '+kickDistance+' yardas · 3 puntos';
+  const [kicker]=activePlayersForPositions(['K']);
+  const kickAccuracy=averageSkill(kicker,['accuracy','power']);
+  const kickChance=Math.max(0.22,Math.min(0.97,0.91-(kickDistance-20)*0.011+(kickAccuracy-75)*0.004+(kicker.energy-70)*0.0025));
+  fgButton.textContent='🥅 Field goal · '+kickDistance+' yd · '+Math.round(kickChance*100)+'% aprox.';
   if(kickDistance>55)fgButton.textContent+=' · Muy exigente';
-  puntButton.textContent='🦶 Punt · '+(quarter===4&&score>opponent&&clock<=300?'Proteger la ventaja':'Alejar al rival');
+  puntButton.textContent='🦶 Punt · '+(field>=65?'Renunciar a 3 puntos':quarter===4&&score>opponent&&clock<=300?'Proteger la ventaja':'Alejar al rival');
  }
  if(quarter===4&&clock<=120&&!gameOver){
   if(score===opponent)hint+=' · Empate: una jugada puede decidirlo todo.';
@@ -1398,7 +1401,7 @@ function specialTeams(choice){
    const accuracy=averageSkill(kicker,['accuracy','power']);const chance=Math.max(0.22,Math.min(0.97,0.91-(distance-20)*0.011+(accuracy-75)*0.004+(kicker.energy-70)*0.0025));
    advanceClock(7);
    if(!kicker.emergency){kicker.energy=Math.max(20,kicker.energy-2);if(maybeInjure(kicker))message+=' ALERTA MÉDICA: '+kicker.name+' se ha lesionado.';}
-   if(Math.random()<chance){score+=3;addMatchStat(kicker,'fieldGoals',1);addMatchStat(kicker,'points',3);message='¡FIELD GOAL! '+distance+' yardas. Los Wolves suman 3 puntos.';}
+   if(Math.random()<chance){score+=3;addMatchStat(kicker,'fieldGoals',1);addMatchStat(kicker,'points',3);message='¡FIELD GOAL! '+distance+' yardas. Portland suma 3 puntos.';}
    else message='El field goal no entra. '+(currentOpponent()||'El rival')+' recupera la posesión.';
  }else{
    advanceClock(8);
