@@ -1357,54 +1357,37 @@ function play(type){
 function showPostgame(){
  awardMatchDevelopment();
  const won=score>opponent;
- document.getElementById('postgame').classList.remove('hidden');
+ const post=document.getElementById('postgame');if(post)post.classList.remove('hidden');
  document.getElementById('finalTitle').textContent=won?'¡Victoria de Portland!':score===opponent?'Empate final':'Derrota de Portland';
- document.getElementById('statPlays').textContent=matchStats.plays;
- document.getElementById('statYards').textContent=matchStats.yards;
- document.getElementById('statTD').textContent=matchStats.touchdowns;
- const entries=Object.entries(matchStats.playerStats||{}).map(([name,stats])=>{
-  const player=players.find(p=>p.name===name);
-  const impact=(stats.passingTD||0)*8+(stats.rushingTD||0)*8+(stats.receivingTD||0)*8+(stats.sacks||0)*5+(stats.fieldGoals||0)*3+(stats.receptions||0)*1.5+(stats.rushingYards||0)*.08+(stats.receivingYards||0)*.08+(stats.passingYards||0)*.025+(stats.tackles||0)*1.2+(stats.passDeflections||0)*2;
-  const lines=[];
-  if(stats.passingYards)lines.push(stats.passingYards+' yd pase');
-  if(stats.rushingYards)lines.push(stats.rushingYards+' yd carrera');
-  if(stats.receivingYards)lines.push(stats.receivingYards+' yd recepción');
-  if(stats.passingTD||stats.rushingTD||stats.receivingTD)lines.push((stats.passingTD||0)+(stats.rushingTD||0)+(stats.receivingTD||0)+' TD');
-  if(stats.sacks)lines.push(stats.sacks+' sack');
-  if(stats.tackles)lines.push(stats.tackles+' placajes');
-  if(stats.fieldGoals)lines.push(stats.fieldGoals+' FG');
-  if(stats.passDeflections)lines.push(stats.passDeflections+' pases defendidos');
-  return {name,pos:player?player.pos:'',impact,lines};
- }).filter(x=>x.lines.length).sort((a,b)=>b.impact-a.impact);
- const best=entries[0];
- const top=entries.slice(0,3);
- const margin=Math.abs(score-opponent);
- let story='';
- if(score===opponent)story='Nadie consigue romper la igualdad. Un empate que deja todo abierto.';
- else if(won&&margin<=3)story='Victoria agónica: Portland resiste hasta el último suspiro.';
- else if(won&&margin<=8)story='Victoria trabajada: el equipo gana por una sola posesión.';
- else if(won&&margin>=17)story='Noche dominante: Portland impone su ritmo y se marcha con autoridad.';
- else if(won)story='Portland encuentra la manera de ganar cuando el partido se aprieta.';
- else if(margin<=3)story='Derrota cruel: el partido se escapa por un detalle.';
- else if(margin<=8)story='Derrota ajustada: Portland compite, pero le falta una última jugada.';
- else story='Una noche difícil. El equipo tendrá que reaccionar en el próximo partido.';
- if(matchStats.defensiveStops>=3)story+=' La defensa sostuvo al equipo en los momentos importantes.';
- else if(matchStats.defensiveStops===0)story+=' La defensa no logró encontrar respuestas.';
- if(matchStats.touchdowns>=3)story+=' El ataque encontró la zona de anotación con regularidad.';
- let html='<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">LA HISTORIA DEL PARTIDO</div><b>'+story+'</b><div class="muted" style="margin-top:6px">'+score+'–'+opponent+' · '+matchStats.touchdowns+' TD · '+matchStats.defensiveStops+' paradas defensivas</div></div>'+(best?'<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">JUGADOR DEL PARTIDO</div><h2 style="margin:5px 0">'+best.name+'</h2><div class="muted">'+best.pos+' · '+best.lines.join(' · ')+'</div></div>':'<p class="muted">Partido sin estadísticas individuales destacadas.</p>';
- if(top.length>1)html+='<div class="eyebrow" style="margin-top:14px">OTRAS ACTUACIONES DESTACADAS</div>'+top.slice(1).map(p=>'<div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · '+p.lines.join(' · ')+'</div></div><span class="pill">DESTACADO</span></div>').join('');
- const ratings=players.map(p=>({name:p.name,pos:p.pos,rate:Math.max(45,Math.min(99,Math.round(65+p.energy*.22+(p.pos==='QB'?matchStats.yards*.08:p.pos==='LB'||p.pos==='CB'?matchStats.defensiveStops*5:0))))})).sort((a,b)=>b.rate-a.rate).slice(0,3);
- html+='<div class="eyebrow" style="margin-top:14px">VALORACIÓN DEL CUERPO TÉCNICO</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
- const spotlight=getMatchSpotlight(currentOpponent(),season.week);
- if(spotlight){const margin=Math.abs(score-opponent);const ending=margin<=7?'Se decidió por una sola posesión.':won?'Portland respondió cuando más importaba.':'El equipo tendrá que aprender de esta noche y volver más fuerte.';html='<div class="panel" style="margin-top:12px;border-color:#ffffff30"><div class="eyebrow">'+spotlight.title+'</div><b>'+spotlight.line+'</b><div class="muted" style="margin-top:6px">'+ending+'</div></div>'+html;}
- const leadershipGains=season.lastLeadershipGains||[];
- if(leadershipGains.length){
-  html+='<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">LIDERAZGO EN EL VESTUARIO</div>'+leadershipGains.sort((a,b)=>b.gain-a.gain).slice(0,3).map(g=>'<div class="player"><b>'+g.name+'</b><span class="pill">+'+g.gain+' · '+g.value+'/100</span></div>').join('')+'</div>';
+ document.getElementById('statPlays').textContent=matchStats.plays||0;
+ document.getElementById('statYards').textContent=matchStats.yards||0;
+ document.getElementById('statTD').textContent=matchStats.touchdowns||0;
+ const entries=Object.entries(matchStats.playerStats||{}).map(([name,st])=>{
+  const p=players.find(x=>x.name===name);
+  const impact=(st.passingTD||0)*8+(st.rushingTD||0)*8+(st.receivingTD||0)*8+(st.sacks||0)*5+(st.fieldGoals||0)*3+(st.receptions||0)*1.5+(st.rushingYards||0)*.08+(st.receivingYards||0)*.08+(st.passingYards||0)*.025+(st.tackles||0)*1.2+(st.passDeflections||0)*2;
+  const details=[];
+  if(st.passingYards)details.push(st.passingYards+' yd pase');
+  if(st.rushingYards)details.push(st.rushingYards+' yd carrera');
+  if(st.receivingYards)details.push(st.receivingYards+' yd recepción');
+  if(st.passingTD||st.rushingTD||st.receivingTD)details.push(((st.passingTD||0)+(st.rushingTD||0)+(st.receivingTD||0))+' TD');
+  if(st.sacks)details.push(st.sacks+' sack');
+  if(st.tackles)details.push(st.tackles+' placajes');
+  if(st.fieldGoals)details.push(st.fieldGoals+' FG');
+  if(st.passDeflections)details.push(st.passDeflections+' pases defendidos');
+  return {name:name,pos:p?p.pos:'',impact:impact,details:details};
+ }).filter(x=>x.details.length).sort((x,y)=>y.impact-x.impact).slice(0,3);
+ let story=score===opponent?'Nadie rompe la igualdad.':won?'Portland encuentra la manera de ganar.':'Una noche difícil: el equipo tendrá que reaccionar.';
+ if(matchStats.defensiveStops>=3)story+=' La defensa fue clave con '+matchStats.defensiveStops+' paradas.';
+ if(matchStats.touchdowns>=3)story+=' El ataque logró '+matchStats.touchdowns+' touchdowns.';
+ let html='<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">LA HISTORIA DEL PARTIDO</div><b>'+story+'</b><div class="muted" style="margin-top:6px">'+score+'–'+opponent+' · '+matchStats.yards+' yardas · '+matchStats.touchdowns+' TD</div></div>';
+ if(entries.length){
+  html+='<div class="eyebrow" style="margin-top:14px">JUGADORES DESTACADOS</div>';
+  entries.forEach((p,i)=>{html+='<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+' · '+p.details.join(' · ')+'</div></div></div>';});
  }
- const development=(season.lastDevelopment||[]).filter(g=>g.xp>0);
+ const development=(season.lastDevelopment||[]).filter(x=>x.xp>0).slice(0,3);
  if(development.length){
-  const highlights=development.sort((a,b)=>(b.levelUp?1:0)-(a.levelUp?1:0)||b.xp-a.xp).slice(0,4);
-  html+='<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">PROGRESIÓN DEL VESTUARIO</div>'+highlights.map(g=>'<div class="player"><div><b>'+g.name+(g.rookie?' · ROOKIE':'')+'</b><div class="muted">+'+g.xp+' XP por su participación y rendimiento</div></div><b>'+(g.levelUp?'NIVEL +1':'DESARROLLO')+'</b></div>').join('')+'</div>';
+  html+='<div class="eyebrow" style="margin-top:14px">PROGRESIÓN DEL VESTUARIO</div>';
+  development.forEach(x=>{html+='<div class="player"><b>'+x.name+'</b><span class="pill">+'+x.xp+' XP</span></div>';});
  }
  document.getElementById('playerRatings').innerHTML=html;
 }
