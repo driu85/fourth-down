@@ -7632,15 +7632,6 @@ function play(type){
   yards=raw>0?Math.max(1,Math.round(raw*formFactor)):raw;
   message=yards>=toGo?'¡Primer down! Has movido las cadenas.':type==='deep'&&yards>=15?'¡Gran pase profundo! Avanzas '+yards+' yardas.':type==='short'?'Pase corto completado: avanzas '+yards+' yardas.':type==='run'&&yards>=6?'¡Buena carrera! Ganas '+yards+' yardas.':yards>0?'Buena ejecución: avanzas '+yards+' yardas.':'La defensa te detiene.';
  }
- let duelMoment='';
- const duelPlayer=type==='run'?rb:wr;
- const duelLabel=type==='run'?'la batalla en la línea':type==='deep'?'el duelo aéreo profundo':'el duelo de rutas';
- if(duelPlayer&&!duelPlayer.emergency){
-  matchStats.playerDuels=matchStats.playerDuels||{};
-  const duel=matchStats.playerDuels[duelPlayer.name]||(matchStats.playerDuels[duelPlayer.name]={wins:0,losses:0});
-  if(yards>=7){duel.wins++;duelMoment=duelPlayer.name+' gana '+duelLabel+' y se impone a su marcador.';}
-  else if(yards<=0){duel.losses++;if(Math.random()<.55)duelMoment=duelPlayer.name+' pierde esta vez '+duelLabel+'.';}
- }
  involved.forEach(p=>{if(!p.emergency){const traitSaving=p.trait&&p.trait.id==='durable'?1:0;p.energy=Math.max(15,p.energy-Math.max(2,(type==='deep'?5:type==='run'?4:3)-traitSaving));if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  advanceClock(25+Math.floor(Math.random()*36));
  matchStats.yards+=yards;
@@ -7708,6 +7699,17 @@ function showPostgame(){
  if(top.length>1)html+='<div class="eyebrow" style="margin-top:14px">OTRAS ACTUACIONES DESTACADAS</div>'+top.slice(1).map(p=>'<div class="player"><div><b>'+p.name+'</b><div class="muted">'+p.pos+' · '+p.lines.join(' · ')+'</div></div><span class="pill">DESTACADO</span></div>').join('');
  const ratings=players.map(p=>{const st=(matchStats.playerStats||{})[p.name]||{};const impact=(st.passingTD||0)*8+(st.rushingTD||0)*8+(st.receivingTD||0)*8+(st.sacks||0)*5+(st.fieldGoals||0)*3+(st.receptions||0)*1.5+(st.rushingYards||0)*.08+(st.receivingYards||0)*.08+(st.passingYards||0)*.025+(st.tackles||0)*1.2+(st.passDeflections||0)*2;const usage=(matchStats.playerUsage||{})[p.name]||0;return {name:p.name,pos:p.pos,rate:Math.max(55,Math.min(99,Math.round(65+impact*1.7+(score>opponent&&impact>0?2:0)))),impact,usage};}).filter(p=>p.usage>0||p.impact>0).sort((a,b)=>b.rate-a.rate).slice(0,3);
  html+='<div class="eyebrow" style="margin-top:14px">VALORACIÓN DEL CUERPO TÉCNICO</div>'+ratings.map((p,i)=>'<div class="player"><div><b>'+(i+1)+'. '+p.name+'</b><div class="muted">'+p.pos+'</div></div><b>'+p.rate+'/99</b></div>').join('');
+ const duelRows=Object.entries(matchStats.duelMoments||{}).map(([key,d])=>({name:key.split('|')[0],role:key.split('|')[1],result:d.result})).filter(d=>d.name&&d.result);
+ const duelWins=duelRows.filter(d=>d.result==='W').length;
+ const duelLosses=duelRows.filter(d=>d.result==='L').length;
+ if(duelRows.length){
+  const bestDuels=duelRows.filter(d=>d.result==='W').slice(0,2);
+  const toughDuels=duelRows.filter(d=>d.result==='L').slice(0,1);
+  html+='<div class="panel" style="margin-top:12px;background:#ffffff0b"><div class="eyebrow">⚔️ DUELOS INDIVIDUALES</div><b>'+duelWins+' ganados · '+duelLosses+' perdidos</b>';
+  if(bestDuels.length)html+='<div class="muted" style="margin-top:7px">DOMINARON SU ENFRENTAMIENTO</div>'+bestDuels.map(d=>'<div class="player"><b>'+d.name+'</b><span class="pill">VICTORIA · '+(d.role==='carrera'?'CARRERA':'RECEPCIÓN')+'</span></div>').join('');
+  if(toughDuels.length)html+='<div class="muted" style="margin-top:7px">DUELO MÁS DIFÍCIL</div>'+toughDuels.map(d=>'<div class="player"><b>'+d.name+'</b><span class="pill">DERROTA</span></div>').join('');
+  html+='</div>';
+ }
  const spotlight=getMatchSpotlight(currentOpponent(),season.week);
  if(spotlight){const margin=Math.abs(score-opponent);const ending=margin<=7?'Se decidió por una sola posesión.':won?'Portland respondió cuando más importaba.':'El equipo tendrá que aprender de esta noche y volver más fuerte.';html='<div class="panel" style="margin-top:12px;border-color:#ffffff30"><div class="eyebrow">'+spotlight.title+'</div><b>'+spotlight.line+'</b><div class="muted" style="margin-top:6px">'+ending+'</div></div>'+html;}
  const leadershipGains=season.lastLeadershipGains||[];
