@@ -901,7 +901,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -1795,7 +1795,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -2745,7 +2745,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -3639,7 +3639,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -4533,7 +4533,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -5427,7 +5427,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -6377,7 +6377,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -7271,7 +7271,7 @@ function completeTraining(config,count,skill,name,chemistryNote){
  const group=name?[players.find(p=>p.name===name)].filter(Boolean):players.filter(p=>p.pos===trainingPrograms.find(t=>t.skill===skill)?.pos&&!p.injury);
  const avgSkill=group.length?Math.round(group.reduce((sum,p)=>sum+((p.skills||{})[skill]||70),0)/group.length):0;
  const avgEnergy=group.length?Math.round(group.reduce((sum,p)=>sum+(p.energy||0),0)/group.length):0;
- season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
+ season.lastTraining={week:season.week,label:config.label,count,name:name||null,skill:config.skill>0?(skillNames[skill]||skill):'recuperación física',focusPos:group[0]?.pos||null,focusSkill:config.skill>0?skill:null,gain:config.skill>0?config.skill:0,avgSkill,avgEnergy,chemistryNote:chemistryNote||''};
  season.trainingWeek=season.week;
  saveFranchise();paintRoster();renderPreparation();
 }
@@ -7497,7 +7497,7 @@ function play(type){
  const qbSkill=averageSkill(qb,['throw','awareness']),rbSkill=averageSkill(rb,['speed','power']),olSkill=averageSkill(ol,['blocking','strength']);
  const wrSkill=averageSkill(wr,type==='deep'?['speed','route']:['route','awareness']);
  const bond=(season.bonds||[]).find(b=>involved.some(p=>p&&p.name===b.a)&&involved.some(p=>p&&p.name===b.b));
- const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100;
+ const trainedThisWeek=season.lastTraining&&season.lastTraining.week===season.week&&season.lastTraining.gain>0&&involved.some(p=>p&&p.pos===season.lastTraining.focusPos);\n const trainingBonus=trainedThisWeek?2.5:0;\n const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100+trainingBonus;
  const avgSeasonFatigue=involved.reduce((n,p)=>n+(p.fatigue||0),0)/involved.length;const fatiguePenalty=Math.max(0,75-avgEnergy)*.0035+avgSeasonFatigue*.0011;
  let tactical=0;
  const offense=season.offenseTactic||'balanced';
