@@ -897,7 +897,7 @@ function applyWeeklyTraining(type){
   });
  }
  if(!trained)return;
- season.lastTraining={week:season.week,label:config.label,count:trained,name:null,skill:type==='recovery'?'recuperación de toda la plantilla':type==='offense'?'QB, RB, WR, OL y K':'LB y CB',gain:config.skill,avgSkill:type==='recovery'?0:Math.round(skillTotal/trained),avgEnergy:Math.round(energyTotal/trained),chemistryNote:chemistryNotes.join(' · ')};
+ season.lastTraining={week:season.week,label:config.label,count:trained,name:null,skill:type==='recovery'?'recuperación de toda la plantilla':type==='offense'?'QB, RB, WR, OL y K':'LB y CB',gain:config.skill,avgSkill:type==='recovery'?Math.round(players.filter(p=>!p.injury).reduce((n,p)=>n+(p.ovr||70),0)/trained):Math.round(skillTotal/trained),avgEnergy:Math.round(energyTotal/trained),chemistryNote:chemistryNotes.join(' · ')};
  season.trainingWeek=season.week;saveFranchise();paintRoster();renderPreparation();
  const feedback=document.getElementById('feedback');if(feedback)feedback.textContent=type==='recovery'?'La plantilla ha recuperado energía.':(type==='offense'?'El ataque':'La defensa')+' ha completado su sesión de entrenamiento.';
 }
