@@ -7497,7 +7497,9 @@ function play(type){
  const qbSkill=averageSkill(qb,['throw','awareness']),rbSkill=averageSkill(rb,['speed','power']),olSkill=averageSkill(ol,['blocking','strength']);
  const wrSkill=averageSkill(wr,type==='deep'?['speed','route']:['route','awareness']);
  const bond=(season.bonds||[]).find(b=>involved.some(p=>p&&p.name===b.a)&&involved.some(p=>p&&p.name===b.b));
- const trainedThisWeek=season.lastTraining&&season.lastTraining.week===season.week&&season.lastTraining.gain>0&&involved.some(p=>p&&p.pos===season.lastTraining.focusPos);\n const trainingBonus=trainedThisWeek?2.5:0;\n const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100+trainingBonus;
+ const trainedThisWeek=season.lastTraining&&season.lastTraining.week===season.week&&season.lastTraining.gain>0&&involved.some(p=>p&&p.pos===season.lastTraining.focusPos);
+ const trainingBonus=trainedThisWeek?2.5:0;
+ const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100+trainingBonus;
  const avgSeasonFatigue=involved.reduce((n,p)=>n+(p.fatigue||0),0)/involved.length;const fatiguePenalty=Math.max(0,75-avgEnergy)*.0035+avgSeasonFatigue*.0011;
  let tactical=0;
  const offense=season.offenseTactic||'balanced';
