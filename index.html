@@ -89,6 +89,25 @@ function opponentDifficulty(){const p=getOpponentProfile();return p?Math.max(-.1
 function opponentWeaknessPlay(){const name=currentOpponent();return ({'Seattle Pilots':'run','Chicago Wolves':'deep','Detroit Motors':'short','Boston Harbors':'run','Pittsburgh Ironclads':'short','Denver Summit':'run','Salt Lake Yetis':'deep','Miami Sharks':'short','Atlanta Vipers':'run','Charlotte Crowns':'deep','Nashville Outlaws':'deep','Houston Comets':'run','Phoenix Scorpions':'short','San Diego Tritons':'short'})[name]||null;}
 function opponentChallengeLabel(rating){return rating<=75?'ASEQUIBLE':rating<=79?'EQUILIBRADO':rating<=83?'EXIGENTE':'ÉLITE';}
 function isHomeGame(week=season.week){return !!currentOpponent()&&(week%2===1);}
+const stadiumAtmosphere={
+ 'Timberline Field':{trait:'La manada',effect:'La grada de Portland ruge en los momentos decisivos.',homeBonus:.012,pressure:.012,note:'La manada hace temblar Timberline Field.'},
+ 'AeroDome':{trait:'Viento de altura',effect:'Las corrientes cruzadas complican los balones largos.',homeBonus:0,pressure:.008,note:'El viento sacude el balón en el AeroDome.'},
+ 'Iron Park':{trait:'Muralla de hielo',effect:'El frío y el ruido hacen incómoda cada posesión visitante.',homeBonus:0,pressure:.018,note:'Iron Park ruge y la defensa local aprieta.'},
+ 'Motor City Field':{trait:'Caldera industrial',effect:'Las gradas cercanas convierten cada tercer down en una prueba de nervios.',homeBonus:0,pressure:.018,note:'La grada de Motor City presiona en el tercer down.'},
+ 'Harbor Bowl':{trait:'Tradición portuaria',effect:'Una afición veterana que empuja en los finales ajustados.',homeBonus:0,pressure:.014,note:'Los cánticos del Harbor Bowl acompañan cada jugada.'},
+ 'Steel Fortress':{trait:'Fortaleza de acero',effect:'El ambiente cerrado amplifica el ruido y la presión defensiva.',homeBonus:0,pressure:.022,note:'La Steel Fortress se viene encima de Portland.'},
+ 'Mile High Ground':{trait:'Aire de montaña',effect:'La altitud exige más al equipo visitante durante el partido.',homeBonus:0,pressure:.012,note:'El aire fino de Mile High empieza a pesar.'},
+ 'Glacier Stadium':{trait:'Territorio helado',effect:'El frío extremo vuelve el balón y el terreno más difíciles.',homeBonus:0,pressure:.012,note:'El terreno helado complica los apoyos.'},
+ 'Coral Coast Stadium':{trait:'Calor tropical',effect:'La humedad acelera el cansancio de los visitantes.',homeBonus:0,pressure:.012,note:'La humedad de Coral Coast pesa en las piernas.'},
+ 'Peachtree Arena':{trait:'Tercer down ensordecedor',effect:'La afición local sube el volumen en las jugadas clave.',homeBonus:0,pressure:.022,note:'Peachtree Arena no deja oír las señales.'},
+ 'Crown Coliseum':{trait:'Superficie veloz',effect:'El césped rápido favorece las jugadas explosivas.',homeBonus:0,pressure:.008,note:'La superficie rápida acelera la jugada.'},
+ 'Outlaw Field':{trait:'Noche sureña',effect:'La grada convierte cada serie en una fiesta ruidosa.',homeBonus:0,pressure:.014,note:'Outlaw Field canta y aprieta al visitante.'},
+ 'Lone Star Stadium':{trait:'Mar de estrellas',effect:'Un estadio enorme con presión constante sobre el rival.',homeBonus:0,pressure:.018,note:'El rugido de Lone Star llena el estadio.'},
+ 'Orbit Stadium':{trait:'Cúpula de velocidad',effect:'El techo cerrado y la superficie rápida favorecen el juego aéreo.',homeBonus:0,pressure:.008,note:'La cúpula de Orbit amplifica cada sonido.'},
+ 'Desert Sun Park':{trait:'Horno del desierto',effect:'El calor seco castiga el ritmo visitante en la segunda mitad.',homeBonus:0,pressure:.012,note:'El calor del desierto empieza a notarse.'},
+ 'Pacific Crown':{trait:'Brisa del Pacífico',effect:'La brisa marina cambia la trayectoria de los pases profundos.',homeBonus:0,pressure:.008,note:'La brisa del Pacífico mueve el balón.'}
+};
+function getStadiumAtmosphere(venueName){return stadiumAtmosphere[venueName]||stadiumAtmosphere['Timberline Field'];}
 function getMatchVenue(){
  const rival=getOpponentProfile(),home=isHomeGame();
  if(!rival)return {home:false,name:'Timberline Field',weather:'Día de descanso',effect:'Semana de recuperación',label:'DESCANSO'};
@@ -7525,14 +7544,16 @@ function play(type){
  const clutchBonus=quarter===4&&involved.some(p=>p&&p.trait&&p.trait.id==='clutch')?.035:0;
  let venueEffect=0,venueNote='';
  const venue=getMatchVenue();
+ const atmosphere=getStadiumAtmosphere(venue.name);
  if(rival&&!venue.home){
   if(/viento|brisa/i.test(venue.weather)&&type==='deep'){venueEffect+=.035;venueNote=' · El viento dificulta el pase profundo';}
   if(/nieve|frío intenso/i.test(venue.weather)&&type==='run'){venueEffect+=.018;venueNote=' · El terreno frío complica la carrera';}
   if(/humedad alta|calor/i.test(venue.weather)){venueEffect+=.012;venueNote=' · El calor exige más al equipo';}
+  if(type!=='deep'&&type!=='run'&&atmosphere.pressure>=.018){venueEffect+=atmosphere.pressure*.35;venueNote+=' · La grada rival aprieta';}
  }else if(venue.home){
   tactical+=homeCrowdBonus();
   if(down===3||down===4)tactical+=.018;
-  venueNote=' · Timberline Field ruge con los Wolves';
+  venueEffect-=atmosphere.homeBonus;venueNote=' · '+atmosphere.note;
  }
  let momentNote='',momentSwing=0;
  const highStakes=down===4||field>=85||(quarter===4&&clock<=180);
