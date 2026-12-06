@@ -7506,6 +7506,23 @@ function averageSkill(p,keys,fallback=70){const values=keys.map(k=>p&&p.skills&&
 function selectContributor(list,keys){if(!list.length)return null;matchStats.playerUsage=matchStats.playerUsage||{};return [...list].sort((a,b)=>{const score=p=>averageSkill(p,keys)+(p.ovr||70)*.15+(p.energy||70)*.18-Math.max(0,60-(p.energy||70))*.22-Math.min(8,matchStats.playerUsage[p.name]||0)*.65-Math.min(40,p.fatigue||0)*.12;return score(b)-score(a);})[0];}
  function noteRotation(selected,list,keys){if(!selected||selected.emergency||list.length<2)return '';const natural=[...list].sort((a,b)=>averageSkill(b,keys)+(b.ovr||70)*.15-averageSkill(a,keys)-(a.ovr||70)*.15)[0];if(natural===selected)return '';const gap=averageSkill(natural,keys)+(natural.ovr||70)*.15-averageSkill(selected,keys)-(selected.ovr||70)*.15;return gap<9&&((natural.energy||70)-(selected.energy||70)>=12)?'Rotación inteligente: '+selected.name+' entra para mantener fresco al titular.':'Rotación: '+selected.name+' aprovecha su oportunidad.';}
  function recordUsage(list){matchStats.playerUsage=matchStats.playerUsage||{};list.filter(p=>p&&!p.emergency).forEach(p=>matchStats.playerUsage[p.name]=(matchStats.playerUsage[p.name]||0)+1);}
+function trackPlayerDuel(player,role,skill){
+ if(!player||player.emergency)return {bonus:0,note:''};
+ const rival=currentOpponent();if(!rival)return {bonus:0,note:''};
+ matchStats.duelMoments=matchStats.duelMoments||{};
+ const key=player.name+'|'+role;
+ if(matchStats.duelMoments[key])return {bonus:matchStats.duelMoments[key].bonus,note:''};
+ const profile=getOpponentProfile(),threshold=75+((profile&&profile.rating||78)-78)*.45,diff=skill-threshold;
+ const result=diff>=2?'W':diff<=-2?'L':'T';
+ const bonus=result==='W'?.018:result==='L'?-.012:0;
+ matchStats.duelMoments[key]={bonus,result};
+ season.playerDuels=season.playerDuels||{};
+ season.playerDuels[player.name]=season.playerDuels[player.name]||{};
+ const record=season.playerDuels[player.name][rival]=season.playerDuels[player.name][rival]||{wins:0,losses:0,ties:0};
+ if(result==='W')record.wins++;else if(result==='L')record.losses++;else record.ties++;
+ const note=result==='W'?player.name+' se impone en su duelo individual.':result==='L'?player.name+' encuentra un rival difícil en su duelo individual.':player.name+' mantiene igualado su duelo individual.';
+ return {bonus,note};
+}
 function play(type){
  if(gameOver){document.getElementById('feedback').textContent='¡Final del partido! Reinicia para jugar otro encuentro.';return;}
  if(!currentOpponent()){document.getElementById('feedback').textContent='Semana de descanso: no hay partido programado. Continúa la jornada desde el calendario.';return;}
@@ -7523,6 +7540,8 @@ function play(type){
  const avgEnergy=involved.reduce((n,p)=>n+(p.energy||70),0)/involved.length;
  const qbSkill=averageSkill(qb,['throw','awareness']),rbSkill=averageSkill(rb,['speed','power']),olSkill=averageSkill(ol,['blocking','strength']);
  const wrSkill=averageSkill(wr,type==='deep'?['speed','route']:['route','awareness']);
+ const duelPlayer=type==='run'?rb:wr,duelSkill=type==='run'?rbSkill:wrSkill;
+ const playerDuel=trackPlayerDuel(duelPlayer,type==='run'?'carrera':'recepción',duelSkill);
  const bond=(season.bonds||[]).find(b=>involved.some(p=>p&&p.name===b.a)&&involved.some(p=>p&&p.name===b.b));
  const trainedThisWeek=season.lastTraining&&season.lastTraining.week===season.week&&season.lastTraining.gain>0&&involved.some(p=>p&&p.pos===season.lastTraining.focusPos);
  const trainingBonus=trainedThisWeek?2.5:0;
@@ -7602,7 +7621,7 @@ function play(type){
  const rivalry=getRivalry(currentOpponent());
  const rivalryClutch=quarter===4&&highStakes?(rivalry.streak<=-2?-.025:rivalry.streak>=2?.015:0):0;
  if(rivalryClutch<0)momentNote+=' La sed de revancha impulsa a Portland.';else if(rivalryClutch>0)momentNote+=' El rival quiere romper la racha de Portland.';
- const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus+moraleEffect+rivalryClutch));
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus+moraleEffect+rivalryClutch-playerDuel.bonus));
  matchStats.playTypes[type]=(matchStats.playTypes[type]||0)+1;
  matchStats.plays++;
  let yards=0,message='';
@@ -7656,7 +7675,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+(duelMoment?' '+duelMoment:'')+(traitMoment?' '+traitMoment:'')+(crowdReaction?' '+crowdReaction:'')+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
+ document.getElementById('feedback').textContent=message+(duelMoment?' '+duelMoment:'')+(traitMoment?' '+traitMoment:'')+(playerDuel.note?' '+playerDuel.note:'')+(crowdReaction?' '+crowdReaction:'')+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  awardMatchDevelopment();
@@ -7709,6 +7728,8 @@ function defend(strategy){
  const tackle=averageSkill(lb,['tackle','awareness']),coverage=averageSkill(cb,['coverage','speed']);
  const pressure= strategy==='pressure';
  const defensiveSkill=pressure?tackle:coverage;
+ const duelPlayer=pressure?lb:cb,duelSkill=pressure?tackle:coverage;
+ const playerDuel=trackPlayerDuel(duelPlayer,pressure?'presión':'cobertura',duelSkill);
  const defensiveTactic=season.defenseTactic||'balanced';
  const defensiveBond=(season.bonds||[]).find(b=>[lb.name,cb.name].includes(b.a)&&[lb.name,cb.name].includes(b.b));
  const seasonalFatigue=((lb.fatigue||0)+(cb.fatigue||0))/2;let stopChance=.31+(defensiveSkill-75)*.004+(energy-70)*.0025-seasonalFatigue*.001;
@@ -7718,6 +7739,7 @@ function defend(strategy){
  else stopChance-=.018;
  stopChance+=defensiveBond?(defensiveBond.level||1)*.007:0;
  stopChance+=captainInfluence([lb,cb]);
+ stopChance+=playerDuel.bonus;
  stopChance+=pressure?.07:-.015;
  if(quarter===4&&score>opponent&&clock<=480)stopChance+=.035;
  if(defensiveTactic===strategy)stopChance+=.065;
@@ -7740,7 +7762,7 @@ function defend(strategy){
  }
  [lb,cb].forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-5);if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  defensePending=false;down=1;toGo=10;field=25;
- paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
+ paintRoster();paintGame();document.getElementById('feedback').textContent=message+(playerDuel.note?' '+playerDuel.note:'')+(rotationNote?' '+rotationNote:'')+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
 }
 function specialTeams(choice){
  if(gameOver || down!==4)return;
