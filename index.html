@@ -886,7 +886,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -894,7 +894,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -1780,7 +1780,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -1788,7 +1788,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -2730,7 +2730,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -2738,7 +2738,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -3624,7 +3624,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -3632,7 +3632,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -4518,7 +4518,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -4526,7 +4526,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -5412,7 +5412,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -5420,7 +5420,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -6362,7 +6362,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -6370,7 +6370,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
@@ -7256,7 +7256,7 @@ function trainUnit(pos,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  group.forEach(p=>applyTrainingToPlayer(p,skill,config));
- completeTraining(config,group.length,skill,null,trainingChemistry(pos));
+ completeTraining(config,group.length,skill,null,config.skill>0?trainingChemistry(pos):'');
 }
 function trainPlayer(name,skill){
  if(season.trainingWeek===season.week){renderPreparation();return;}
@@ -7264,7 +7264,7 @@ function trainPlayer(name,skill){
  const mode=season.trainingMode||'balanced';
  const config={technical:{skill:2,energy:-12,label:'técnica intensiva'},balanced:{skill:1,energy:-8,label:'entrenamiento equilibrado'},recovery:{skill:0,energy:14,label:'recuperación física'}}[mode];
  applyTrainingToPlayer(p,skill,config);
- completeTraining(config,1,skill,p.name,trainingChemistry(p.pos));
+ completeTraining(config,1,skill,p.name,config.skill>0?trainingChemistry(p.pos):'');
 }
 function completeTraining(config,count,skill,name,chemistryNote){
  const skillNames={throw:'precisión de pase',speed:'velocidad',route:'rutas',tackle:'placaje',coverage:'cobertura',blocking:'bloqueo',accuracy:'precisión'};
