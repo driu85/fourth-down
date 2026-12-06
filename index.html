@@ -69,21 +69,21 @@ let budget=18,signedIds=[];
 const salaryCap=25,basePayroll=16;
 const seasonOpponents=["Seattle Pilots","Chicago Wolves","Detroit Motors","Boston Harbors","Pittsburgh Ironclads","Denver Summit","Salt Lake Yetis",null,"Miami Sharks","Atlanta Vipers","Charlotte Crowns","Nashville Outlaws","Dallas Wranglers","Houston Comets","Phoenix Scorpions","San Diego Tritons","Seattle Pilots","Chicago Wolves"];
 const opponentProfiles={
- 'Seattle Pilots':{rating:78,offense:'pass',defense:'coverage',identity:'Ataque aéreo · defensa disciplinada',strength:'Pases profundos',weakness:'Juego terrestre',emoji:'✈️',coachStyle:'strategist',
- 'Chicago Wolves':{rating:82,offense:'run',defense:'pressure',identity:'Físico · presión constante',strength:'Carreras potentes',weakness:'Cobertura exterior',emoji:'🐺',coachStyle:'aggressive',
- 'Detroit Motors':{rating:75,offense:'balanced',defense:'pressure',identity:'Equilibrado · línea agresiva',strength:'Presión al QB',weakness:'Ritmo irregular',emoji:'⚙️',coachStyle:'aggressive',
- 'Boston Harbors':{rating:80,offense:'pass',defense:'coverage',identity:'Táctico · secundaria experta',strength:'Cobertura',weakness:'Carreras interiores',emoji:'⚓',coachStyle:'strategist',
- 'Pittsburgh Ironclads':{rating:84,offense:'run',defense:'pressure',identity:'Defensa dominante · juego físico',strength:'Placajes y sacks',weakness:'Pases rápidos',emoji:'⚒️',coachStyle:'aggressive',
- 'Denver Summit':{rating:83,offense:'pass',defense:'balanced',identity:'Ataque vertical · gran potencia',strength:'Pases largos',weakness:'Defensa contra carrera',emoji:'🏔️',coachStyle:'aggressive',
- 'Salt Lake Yetis':{rating:72,offense:'run',defense:'coverage',identity:'Equipo joven · ritmo alto',strength:'Velocidad terrestre',weakness:'Experiencia',emoji:'❄️',coachStyle:'unpredictable',
- 'Miami Sharks':{rating:79,offense:'pass',defense:'pressure',identity:'Explosivo · blitz frecuente',strength:'Velocidad ofensiva',weakness:'Defensa expuesta',emoji:'🦈',coachStyle:'aggressive',
- 'Atlanta Vipers':{rating:77,offense:'balanced',defense:'coverage',identity:'Versátil · juego inteligente',strength:'Adaptabilidad',weakness:'Falta de contundencia',emoji:'🐍',coachStyle:'strategist',
- 'Charlotte Crowns':{rating:74,offense:'pass',defense:'balanced',identity:'Jóvenes talentos · ataque aéreo',strength:'Receptores',weakness:'Protección del QB',emoji:'👑',coachStyle:'unpredictable',
- 'Nashville Outlaws':{rating:81,offense:'run',defense:'pressure',identity:'Potencia · fútbol de contacto',strength:'Juego terrestre',weakness:'Pases profundos',emoji:'🤠',coachStyle:'aggressive',
- 'Dallas Wranglers':{rating:86,offense:'balanced',defense:'coverage',identity:'Candidato al título · plantilla completa',strength:'Equilibrio total',weakness:'Pocas debilidades',emoji:'⭐',coachStyle:'conservative',
- 'Houston Comets':{rating:76,offense:'pass',defense:'coverage',identity:'Ataque rápido · defensa zonal',strength:'Pases cortos',weakness:'Juego físico',emoji:'☄️',coachStyle:'strategist',
- 'Phoenix Scorpions':{rating:80,offense:'run',defense:'balanced',identity:'Resistencia · ritmo constante',strength:'Control del reloj',weakness:'Pases bajo presión',emoji:'🌵',coachStyle:'conservative',
- 'San Diego Tritons':{rating:78,offense:'pass',defense:'pressure',identity:'Agresivo · busca jugadas grandes',strength:'Pases profundos',weakness:'Riesgo defensivo',emoji:'🌊'}
+ 'Seattle Pilots':{rating:78,offense:'pass',defense:'coverage',identity:'Ataque aéreo · defensa disciplinada',strength:'Pases profundos',weakness:'Juego terrestre',emoji:'✈️',coachStyle:'strategist'},
+ 'Chicago Wolves':{rating:82,offense:'run',defense:'pressure',identity:'Físico · presión constante',strength:'Carreras potentes',weakness:'Cobertura exterior',emoji:'🐺',coachStyle:'aggressive'},
+ 'Detroit Motors':{rating:75,offense:'balanced',defense:'pressure',identity:'Equilibrado · línea agresiva',strength:'Presión al QB',weakness:'Ritmo irregular',emoji:'⚙️',coachStyle:'aggressive'},
+ 'Boston Harbors':{rating:80,offense:'pass',defense:'coverage',identity:'Táctico · secundaria experta',strength:'Cobertura',weakness:'Carreras interiores',emoji:'⚓',coachStyle:'strategist'},
+ 'Pittsburgh Ironclads':{rating:84,offense:'run',defense:'pressure',identity:'Defensa dominante · juego físico',strength:'Placajes y sacks',weakness:'Pases rápidos',emoji:'⚒️',coachStyle:'aggressive'},
+ 'Denver Summit':{rating:83,offense:'pass',defense:'balanced',identity:'Ataque vertical · gran potencia',strength:'Pases largos',weakness:'Defensa contra carrera',emoji:'🏔️',coachStyle:'aggressive'},
+ 'Salt Lake Yetis':{rating:72,offense:'run',defense:'coverage',identity:'Equipo joven · ritmo alto',strength:'Velocidad terrestre',weakness:'Experiencia',emoji:'❄️',coachStyle:'unpredictable'},
+ 'Miami Sharks':{rating:79,offense:'pass',defense:'pressure',identity:'Explosivo · blitz frecuente',strength:'Velocidad ofensiva',weakness:'Defensa expuesta',emoji:'🦈',coachStyle:'aggressive'},
+ 'Atlanta Vipers':{rating:77,offense:'balanced',defense:'coverage',identity:'Versátil · juego inteligente',strength:'Adaptabilidad',weakness:'Falta de contundencia',emoji:'🐍',coachStyle:'strategist'},
+ 'Charlotte Crowns':{rating:74,offense:'pass',defense:'balanced',identity:'Jóvenes talentos · ataque aéreo',strength:'Receptores',weakness:'Protección del QB',emoji:'👑',coachStyle:'unpredictable'},
+ 'Nashville Outlaws':{rating:81,offense:'run',defense:'pressure',identity:'Potencia · fútbol de contacto',strength:'Juego terrestre',weakness:'Pases profundos',emoji:'🤠',coachStyle:'aggressive'},
+ 'Dallas Wranglers':{rating:86,offense:'balanced',defense:'coverage',identity:'Candidato al título · plantilla completa',strength:'Equilibrio total',weakness:'Pocas debilidades',emoji:'⭐',coachStyle:'conservative'},
+ 'Houston Comets':{rating:76,offense:'pass',defense:'coverage',identity:'Ataque rápido · defensa zonal',strength:'Pases cortos',weakness:'Juego físico',emoji:'☄️',coachStyle:'strategist'},
+ 'Phoenix Scorpions':{rating:80,offense:'run',defense:'balanced',identity:'Resistencia · ritmo constante',strength:'Control del reloj',weakness:'Pases bajo presión',emoji:'🌵',coachStyle:'conservative'},
+ 'San Diego Tritons':{rating:78,offense:'pass',defense:'pressure',identity:'Agresivo · busca jugadas grandes',strength:'Pases profundos',weakness:'Riesgo defensivo',emoji:'🌊',coachStyle:'strategist'}
 };
 const rivalVenues={
  'Seattle Pilots':['AeroDome',coachStyle:'unpredictable','Viento cruzado · 9 °C','El viento complica los pases largos'],
