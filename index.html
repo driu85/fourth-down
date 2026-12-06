@@ -604,7 +604,16 @@ function getMatchSpotlight(name,week){
  if(played>=3&&Math.abs(r.wins-r.losses)>=2)return {title:'DUELO CON HISTORIA',line:'El balance entre ambos equipos añade tensión a un enfrentamiento que Portland quiere dominar.'};
  return null;
 }
+function paintWeeklyNews(){
+ const saved=season.lastWeeklyHeadline;
+ const title=document.getElementById('weeklyNewsTitle'),body=document.getElementById('weeklyNewsText');
+ if(title)title.textContent=saved&&saved.title?saved.title:'Comienza una nueva era en Portland';
+ if(body)body.textContent=saved&&saved.text?saved.text:'La afición espera mucho de su nuevo Head Coach.';
+ const weekBadge=document.querySelector('#home .matchtop .pill');
+ if(weekBadge)weekBadge.textContent='WEEK '+String(Math.min(season.week,18));
+}
 function paintSeason(){
+ paintWeeklyNews();
  renderCoachMeeting();
  paintCoachTrust();
  paintFranchiseIdentity();
