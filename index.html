@@ -536,6 +536,7 @@ function queuePlayerStory(){
  return true;
 }
 function continuePlayerStory(){document.getElementById('feedback').textContent='La historia de '+(season.playerStories[season.playerStories.length-1]?.player||'un jugador')+' queda registrada. Prepara la siguiente semana, Coach.';queueFranchiseEvent();}
+function eventConsequenceHint(choice){const hints=[];if(choice.morale)hints.push(choice.morale>0?'Vestuario +':'Vestuario −');if(choice.budget)hints.push(choice.budget>0?'Club +':'Club −');if(choice.energy)hints.push(choice.energy>0?'Energía +':'Energía −');return hints.length?hints.join(' · '):'Consecuencia en el vestuario';}
 function queueFranchiseEvent(){
  const available=franchiseEvents.filter(e=>!(season.seenEvents||[]).includes(e.id));
  const pool=available.length?available:franchiseEvents;
@@ -545,7 +546,7 @@ function queueFranchiseEvent(){
  document.getElementById('eventTitle').textContent=currentEvent.title;
  document.getElementById('eventStory').textContent=currentEvent.story;
  document.getElementById('eventFeedback').textContent='Elige cómo quieres gestionar la situación.';
- document.getElementById('eventChoices').innerHTML='<button class="choice" onclick="resolveFranchiseEvent(0)">'+currentEvent.a+'</button><button class="choice" onclick="resolveFranchiseEvent(1)">'+currentEvent.b+'</button>';
+ document.getElementById('eventChoices').innerHTML='<button class="choice" onclick="resolveFranchiseEvent(0)"><b>'+currentEvent.a+'</b><div class="muted" style="font-size:12px;margin-top:5px">'+eventConsequenceHint(currentEvent.ae)+'</div></button><button class="choice" onclick="resolveFranchiseEvent(1)"><b>'+currentEvent.b+'</b><div class="muted" style="font-size:12px;margin-top:5px">'+eventConsequenceHint(currentEvent.be)+'</div></button>';
  show('events');
 }
 function resolveFranchiseEvent(option){
