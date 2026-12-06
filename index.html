@@ -1385,15 +1385,15 @@ function defend(strategy){
  if(protectingLead)stopChance+=.025;
  stopChance=Math.max(.08,Math.min(.72,stopChance));
  const roll=Math.random();let message='';
- if(roll<stopChance){matchStats.defensiveStops++;if(pressure){addMatchStat(lb,'tackles',1);addMatchStat(lb,'sacks',1);message='¡SACK! '+lb.name+' supera la protección y derriba al quarterback.';}else{addMatchStat(cb,'tackles',1);addMatchStat(cb,'passDeflections',1);message='¡Pase defendido! '+cb.name+' gana el duelo y fuerza el despeje.';}if(defensiveBond)message+=' La comunicación entre '+lb.name+' y '+cb.name+' refuerza la defensa.';}
+ if(roll<stopChance){teamMorale=Math.min(100,teamMorale+2);matchStats.defensiveStops++;if(pressure){addMatchStat(lb,'tackles',1);addMatchStat(lb,'sacks',1);message='¡SACK! '+lb.name+' supera la protección y derriba al quarterback.';}else{addMatchStat(cb,'tackles',1);addMatchStat(cb,'passDeflections',1);message='¡Pase defendido! '+cb.name+' gana el duelo y fuerza el despeje.';}if(defensiveBond)message+=' La comunicación entre '+lb.name+' y '+cb.name+' refuerza la defensa.';}
  else{
   const explosiveChance=Math.max(.06,Math.min(.38,.19+(75-defensiveSkill)*.003+(70-energy)*.0015+(trailingLate?.09:0)-(protectingLead?.06:0)));
-  if(Math.random()<explosiveChance){opponent+=7;message=(rival?currentOpponent():'El rival')+' encuentra un hueco y anota touchdown.';}
-  else{opponent+=3;message=(rival?currentOpponent():'El rival')+' avanza lo suficiente para convertir un field goal.';}
+  if(Math.random()<explosiveChance){opponent+=7;teamMorale=Math.max(0,teamMorale-2);message=(rival?currentOpponent():'El rival')+' encuentra un hueco y anota touchdown.';}
+  else{opponent+=3;teamMorale=Math.max(0,teamMorale-1);message=(rival?currentOpponent():'El rival')+' avanza lo suficiente para convertir un field goal.';}
  }
  [lb,cb].forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-5);if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  defensePending=false;down=1;toGo=10;field=25;
- paintRoster();paintGame();document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
+ paintRoster();paintTeamMorale();paintGame();document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(rival?(correctRead?' Buena lectura: tu estrategia responde al ataque rival.':(pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'?' El rival ha encontrado la respuesta a tu estrategia.':' El rival mantiene su plan de juego.')):'')+(trailingLate?' El rival arriesga más porque necesita remontar.':protectingLead?' El rival intenta controlar el reloj y proteger su ventaja.':'')+' Defensa: '+Math.round(defensiveSkill)+'/100 · Energía: '+Math.round(energy)+'%.';
 }
 function specialTeams(choice){
  if(gameOver || down!==4)return;
@@ -1404,8 +1404,8 @@ function specialTeams(choice){
    const accuracy=averageSkill(kicker,['accuracy','power']);const chance=Math.max(0.22,Math.min(0.97,0.91-(distance-20)*0.011+(accuracy-75)*0.004+(kicker.energy-70)*0.0025));
    advanceClock(7);
    if(!kicker.emergency){kicker.energy=Math.max(20,kicker.energy-2);if(maybeInjure(kicker))message+=' ALERTA MÉDICA: '+kicker.name+' se ha lesionado.';}
-   if(Math.random()<chance){score+=3;addMatchStat(kicker,'fieldGoals',1);addMatchStat(kicker,'points',3);message='¡FIELD GOAL! '+distance+' yardas. Portland suma 3 puntos.';}
-   else message='El field goal no entra. '+(currentOpponent()||'El rival')+' recupera la posesión.';
+   if(Math.random()<chance){score+=3;teamMorale=Math.min(100,teamMorale+2);addMatchStat(kicker,'fieldGoals',1);addMatchStat(kicker,'points',3);message='¡FIELD GOAL! '+distance+' yardas. Portland suma 3 puntos.';}
+   else{teamMorale=Math.max(0,teamMorale-1);message='El field goal no entra. '+(currentOpponent()||'El rival')+' recupera la posesión.';}
  }else{
    advanceClock(8);
    message='Punt: alejas el balón y obligas a '+(currentOpponent()||'el rival')+' a empezar más atrás.';
@@ -1416,13 +1416,13 @@ function specialTeams(choice){
   const coachScoring=rival&&rival.coachStyle==='aggressive'?.025:rival&&rival.coachStyle==='conservative'?-.02:rival&&rival.coachStyle==='unpredictable'?(Math.random()-.5)*.04:0;
   const points=result<Math.max(.06,.12+difficulty+(rival&&rival.offense==='pass'?.035:0)+coachScoring)?7:result<Math.max(.18,.32+difficulty*.7+coachScoring*.5)?3:0;
   opponent+=points;
-  if(points===7)message+=' '+(rival?currentOpponent():'El rival')+' responde con touchdown.';
-  else if(points===3)message+=' '+(rival?currentOpponent():'El rival')+' consigue un field goal.';
-  else message+=' La defensa de Portland evita que anoten.';
+  if(points===7){teamMorale=Math.max(0,teamMorale-2);message+=' '+(rival?currentOpponent():'El rival')+' responde con touchdown.';}
+  else if(points===3){teamMorale=Math.max(0,teamMorale-1);message+=' '+(rival?currentOpponent():'El rival')+' consigue un field goal.';}
+  else{teamMorale=Math.min(100,teamMorale+1);message+=' La defensa de Portland evita que anoten.';}
  }
  down=1;toGo=10;field=choice==='punt'?18:25;
  if(clock===0 || quarter===4 && gameOver){gameOver=true;message+=' Final del partido.';}
- paintRoster();paintGame();
+ paintRoster();paintTeamMorale();paintGame();
  document.getElementById('feedback').textContent=message;
 }
 
