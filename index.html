@@ -1369,16 +1369,16 @@ function defend(strategy){
  stopChance+=defensiveBond?(defensiveBond.level||1)*.007:0;
  stopChance+=captainInfluence([lb,cb]);
  stopChance+=pressure?.07:-.015;
- if(quarter===4&&score>opponent&&clock<=480)stopChance+=.035;
+
  if(defensiveTactic===strategy)stopChance+=.065;
  else if(defensiveTactic!=='balanced')stopChance-=.035;
  const rival=getOpponentProfile();const offenseCounter=rival?rival.offense:'balanced';stopChance-=opponentDifficulty()*.55;if(rival&&defensiveTactic!==rival.defense)stopChance-=.012;
  const correctRead=(pressure&&offenseCounter==='run')||(!pressure&&offenseCounter==='pass');if(correctRead)stopChance+=.025;else if((pressure&&offenseCounter==='pass')||(!pressure&&offenseCounter==='run'))stopChance-=.035;
  stopChance=Math.max(.08,Math.min(.72,stopChance));
  advanceClock(130+Math.floor(Math.random()*171));
- const trailingLate=quarter===4&&opponent<score&&clock<=480;
- const protectingLead=quarter===4&&opponent>score&&clock<=480;
- if(trailingLate)stopChance-=.035;
+ const trailingLate=quarter===4&&score<opponent&&clock<=480;
+ const protectingLead=quarter===4&&score>opponent&&clock<=480;
+ if(trailingLate)stopChance+=.035;
  if(protectingLead)stopChance+=.025;
  stopChance=Math.max(.08,Math.min(.72,stopChance));
  const roll=Math.random();let message='';
