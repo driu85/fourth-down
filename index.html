@@ -892,7 +892,7 @@ function renderPreparation(){
  renderScoutingReport();
  const used=season.trainingWeek===season.week;
  const programs={
-  offense:{label:'Entrenamiento ofensivo',detail:'QB · RB · WR · línea · kicker',emoji:'🏈',count:trainingPrograms.filter(t=>['QB','RB','WR','OL · unidad','K'].includes(t.pos)).reduce((n,t)=>n+players.filter(p=>p.pos===t.pos&&!p.injury).length,0)},
+  offense:{label:'Preparar al equipo',detail:'Ataque y defensa · toda la plantilla',emoji:'🏈',count:players.filter(p=>!p.injury).length},
   defense:{label:'Entrenamiento defensivo',detail:'Linebackers · cornerbacks',emoji:'🛡️',count:trainingPrograms.filter(t=>['LB','CB'].includes(t.pos)).reduce((n,t)=>n+players.filter(p=>p.pos===t.pos&&!p.injury).length,0)},
   recovery:{label:'Recuperación física',detail:'Toda la plantilla disponible',emoji:'💚',count:players.filter(p=>!p.injury).length}
  };
@@ -904,8 +904,8 @@ function renderPreparation(){
 }
 function applyWeeklyTraining(type){
  if(season.trainingWeek===season.week)return;
- const config=type==='recovery'?{skill:0,energy:14,label:'recuperación física'}:{skill:1,energy:-8,label:type==='offense'?'entrenamiento ofensivo':'entrenamiento defensivo'};
- const selected=type==='offense'?trainingPrograms.filter(t=>['QB','RB','WR','OL · unidad','K'].includes(t.pos)):type==='defense'?trainingPrograms.filter(t=>['LB','CB'].includes(t.pos)):[];
+ const config=type==='recovery'?{skill:0,energy:14,label:'recuperación física'}:{skill:1,energy:-8,label:type==='offense'?'preparación completa':'entrenamiento defensivo'};
+ const selected=type==='offense'?trainingPrograms: type==='defense'?trainingPrograms.filter(t=>['LB','CB'].includes(t.pos)):[];
  let trained=0,skillTotal=0,energyTotal=0,chemistryNotes=[];
  if(type==='recovery'){
   const group=players.filter(p=>!p.injury);
@@ -917,9 +917,9 @@ function applyWeeklyTraining(type){
   });
  }
  if(!trained)return;
- season.lastTraining={week:season.week,label:config.label,count:trained,name:null,skill:type==='recovery'?'recuperación de toda la plantilla':type==='offense'?'QB, RB, WR, OL y K':'LB y CB',gain:config.skill,avgSkill:type==='recovery'?Math.round(players.filter(p=>!p.injury).reduce((n,p)=>n+(p.ovr||70),0)/trained):Math.round(skillTotal/trained),avgEnergy:Math.round(energyTotal/trained),chemistryNote:chemistryNotes.join(' · ')};
+ season.lastTraining={week:season.week,label:config.label,count:trained,name:null,skill:type==='recovery'?'recuperación de toda la plantilla':type==='offense'?'Ataque y defensa':'LB y CB',gain:config.skill,avgSkill:type==='recovery'?Math.round(players.filter(p=>!p.injury).reduce((n,p)=>n+(p.ovr||70),0)/trained):Math.round(skillTotal/trained),avgEnergy:Math.round(energyTotal/trained),chemistryNote:chemistryNotes.join(' · ')};
  season.trainingWeek=season.week;saveFranchise();paintRoster();renderPreparation();
- const feedback=document.getElementById('feedback');if(feedback)feedback.textContent=type==='recovery'?'La plantilla ha recuperado energía.':(type==='offense'?'El ataque':'La defensa')+' ha completado su sesión de entrenamiento.';
+ const feedback=document.getElementById('feedback');if(feedback)feedback.textContent=type==='recovery'?'La plantilla ha recuperado energía.':(type==='offense'?'El equipo':'La defensa')+' ha completado su sesión de entrenamiento.';
 }
 function setTrainingMode(mode){if(season.trainingWeek===season.week)return;if(!['technical','balanced','recovery'].includes(mode))return;season.trainingMode=mode;saveFranchise();renderPreparation();}
 function applyTrainingToPlayer(p,skill,config){
