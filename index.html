@@ -1224,7 +1224,11 @@ function play(type){
  let comebackBonus=0;
  if(quarter===4&&score<opponent){comebackBonus=clock<=120?.065:clock<=480?.035:0;}
  const moraleEffect=teamMorale>=80?-.025:teamMorale<35?.025:0;
- const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus+moraleEffect));
+ const rivalry=getRivalry(currentOpponent());
+ const rivalryGames=(rivalry.wins||0)+(rivalry.losses||0)+(rivalry.ties||0);
+ const rivalrySpotlight=getMatchSpotlight(currentOpponent(),season.week);
+ const rivalryPressure=rivalrySpotlight&&rivalryGames>=2?(teamMorale>=60?-.018:.018):0;
+ const failureChance=Math.max(.045,Math.min(.74,option.fail+fatiguePenalty-skillBonus-tactical+rivalResistance+adaptationPenalty-clutchBonus+venueEffect+momentSwing-comebackBonus+moraleEffect+rivalryPressure));
  matchStats.playTypes[type]=(matchStats.playTypes[type]||0)+1;
  matchStats.plays++;
  let yards=0,message='';
