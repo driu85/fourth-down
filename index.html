@@ -10,6 +10,25 @@ main{max-width:620px;margin:auto;padding:17px 15px}.eyebrow{font-size:10px;lette
 button{font:inherit;cursor:pointer}.primary{width:100%;margin-top:13px;padding:13px;border:0;border-radius:11px;background:var(--lime);color:#17240c;font-weight:950}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{padding:11px 9px;background:#ffffff09;border-radius:12px}.stat strong{font-size:20px;display:block}.stat span{font-size:9px;color:var(--muted)}.news{display:flex;gap:12px;align-items:center}.newsicon{font-size:25px;padding:12px;background:#ffffff0b;border-radius:12px}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:4;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#081729f5;backdrop-filter:blur(15px);border-top:1px solid #ffffff20;padding:7px 8px calc(7px + env(safe-area-inset-bottom))}nav button{background:none;color:var(--muted);font-size:11px;display:grid;gap:2px;justify-items:center;align-content:center;min-width:0;width:100%;padding:5px 2px}nav button span{font-size:20px}nav button.active{color:var(--lime)}.hidden{display:none}
 .player,.week{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #ffffff15}.player:last-child{border:0}.energy{width:86px;height:6px;border-radius:8px;background:#ffffff20;margin-top:6px}.energy i{display:block;height:100%;background:var(--lime);border-radius:8px}.choice{width:100%;text-align:left;background:#ffffff0b;border:1px solid #ffffff20;color:white;border-radius:11px;padding:13px;margin:5px 0;font-weight:750}.choice:active{border-color:var(--lime)}.score{display:flex;justify-content:space-around;text-align:center;padding:15px}.score strong{font-size:32px}.tag{color:var(--lime);font-size:10px}
+
+/* BROADCAST SPORTS LOOK */
+:root{--bg:#06101e;--p:#101f32;--p2:#192d43;--line:#34465b;--txt:#f7f9fc;--muted:#a8b5c5;--lime:#d8f36a;--orange:#ff7139;--broadcast:#f04b36}
+body{background-color:#06101e;background-image:radial-gradient(ellipse at 50% -12%,#36516d 0,transparent 48%),radial-gradient(ellipse at 4% 42%,#142b43 0,transparent 38%),repeating-linear-gradient(90deg,transparent 0,transparent 47px,#ffffff05 48px,#ffffff05 49px,transparent 50px),linear-gradient(180deg,#0b192a 0%,#06101e 68%,#030914 100%);background-attachment:fixed}
+header{position:relative;background:linear-gradient(100deg,#0b1727f5,#14263af2 55%,#0a1422f5);border-bottom:3px solid var(--broadcast);box-shadow:0 7px 25px #0006}
+header:after{content:"FRANCHISE FOOTBALL  •  GAME DAY  •  THE ROAD TO THE TITLE";position:absolute;left:20px;bottom:-17px;font-size:8px;letter-spacing:1.6px;font-weight:900;color:#dce5ef;background:var(--broadcast);padding:3px 8px;clip-path:polygon(0 0,100% 0,96% 100%,0 100%)}
+main{padding-top:27px}
+.panel{background:linear-gradient(145deg,#172b40f5,#0b192bf7);border:1px solid #9bb5cf28;border-radius:12px;box-shadow:0 12px 28px #0005}
+.match{background:linear-gradient(115deg,#183d5b 0%,#102b45 48%,#263747 100%);border:1px solid #91b5d044;box-shadow:0 15px 34px #0007}
+.match:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--broadcast) 0 22%,#f7f9fc 22% 24%,var(--lime) 24% 100%)}
+.eyebrow{color:var(--lime);text-shadow:0 1px 8px #d8f36a20}
+.pill{background:#ff713926;color:#ffb18e;border:1px solid #ff71394a}
+.choice{background:linear-gradient(100deg,#ffffff0d,#ffffff05);border:1px solid #b6c8d522;border-radius:9px}
+.choice:active{border-color:var(--orange)}
+.primary{background:linear-gradient(100deg,#d8f36a,#b8df4d);box-shadow:0 5px 16px #b8df4d25}
+nav{background:#050d19f7;border-top:2px solid var(--broadcast)}
+nav button.active{color:var(--lime);text-shadow:0 0 12px #d8f36a55}
+.avatar{border-radius:12px;background:linear-gradient(145deg,#355979,#101d30);border:1px solid #ffffff24}
+@media(min-width:700px){main{padding-top:30px}}
 </style></head><body>
 <header><div class="brand">FOURTH <span>DOWN</span></div><div class="season">FRANCHISE MODE<br><b id="seasonLabel" style="color:white">SEASON 01 · WEEK 1</b></div></header>
 <main>
