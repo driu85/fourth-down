@@ -1302,13 +1302,16 @@ function play(type){
  if(type==='run'){addMatchStat(rb,'rushingYards',yards);addMatchStat(ol,'runBlocks',1);if(yards>0)addMatchStat(rb,'rushingAttempts',1);}
  else{addMatchStat(qb,'passingYards',yards);if(yards>0){addMatchStat(qb,'completions',1);addMatchStat(wr,'receptions',1);addMatchStat(wr,'receivingYards',yards);}}
  if(yards<0)field=Math.max(0,field+yards);else field=Math.min(100,field+yards);
+ const earnedFirstDown=yards>=toGo;
  if(field>=100){score+=7;matchStats.touchdowns++;if(type==='run'){addMatchStat(rb,'rushingTD',1);}else{addMatchStat(qb,'passingTD',1);addMatchStat(wr,'receivingTD',1);}message='¡TOUCHDOWN PORTLAND! '+option.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}else{down++;toGo=Math.max(1,toGo-yards);}
+ if(message.startsWith('¡TOUCHDOWN PORTLAND!')){teamMorale=Math.min(100,teamMorale+3);message+=' El vestuario se viene arriba: moral +3.';}
+ else if(earnedFirstDown){teamMorale=Math.min(100,teamMorale+1);message+=' La ofensiva gana confianza: moral +1.';}
  if(bond)message+=' La conexión entre '+bond.a+' y '+bond.b+' aporta coordinación.';
  if(momentNote)message+=' '+momentNote;
- if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
+ if(down>4&&!gameOver){teamMorale=Math.max(0,teamMorale-1);message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender. El vestuario acusa el golpe: moral −1.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
- paintRoster();paintGame();
+ paintRoster();paintTeamMorale();paintGame();
  document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
