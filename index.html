@@ -7618,6 +7618,19 @@ function play(type){
  if(type==='run'){addMatchStat(rb,'rushingYards',yards);addMatchStat(ol,'runBlocks',1);if(yards>0)addMatchStat(rb,'rushingAttempts',1);}
  else{addMatchStat(qb,'passingYards',yards);if(yards>0){addMatchStat(qb,'completions',1);addMatchStat(wr,'receptions',1);addMatchStat(wr,'receivingYards',yards);}}
  if(yards<0)field=Math.max(0,field+yards);else field=Math.min(100,field+yards);
+ let crowdReaction='';
+ if(field>=100){
+  const reactions=['¡El estadio estalla! La grada celebra el touchdown de Portland.','¡Touchdown! La manada salta y hace temblar Timberline Field.','¡Una jugada para el resumen de la semana! Portland encuentra la zona de anotación.'];
+  crowdReaction=reactions[Math.floor(Math.random()*reactions.length)];
+ }else if(yards>=18){
+  crowdReaction=type==='deep'?'¡Pase espectacular! La grada se pone en pie.':'¡Explosión ofensiva! Portland rompe la primera línea.';
+ }else if(yards>=toGo&&yards>0){
+  crowdReaction='La afición celebra el primer down. Portland mantiene viva la serie.';
+ }else if(yards===0&&type==='deep'){
+  crowdReaction='Un murmullo recorre la grada: la defensa rival aguanta.';
+ }else if(yards<0){
+  crowdReaction='La defensa rival gana la batalla en la línea.';
+ }
  if(field>=100){score+=7;matchStats.touchdowns++;if(type==='run'){addMatchStat(rb,'rushingTD',1);}else{addMatchStat(qb,'passingTD',1);addMatchStat(wr,'receivingTD',1);}message='¡TOUCHDOWN PORTLAND! '+option.label+' decisivo. Sumas 7 puntos.';down=1;toGo=10;field=25;}
  else if(yards>=toGo){down=1;toGo=10;}else{down++;toGo=Math.max(1,toGo-yards);}
  if(bond)message+=' La conexión entre '+bond.a+' y '+bond.b+' aporta coordinación.';
@@ -7625,7 +7638,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
+ document.getElementById('feedback').textContent=message+(crowdReaction?' '+crowdReaction:'')+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  awardMatchDevelopment();
