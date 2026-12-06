@@ -7526,7 +7526,8 @@ function play(type){
  const bond=(season.bonds||[]).find(b=>involved.some(p=>p&&p.name===b.a)&&involved.some(p=>p&&p.name===b.b));
  const trainedThisWeek=season.lastTraining&&season.lastTraining.week===season.week&&season.lastTraining.gain>0&&involved.some(p=>p&&p.pos===season.lastTraining.focusPos);
  const trainingBonus=trainedThisWeek?2.5:0;
- const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100+trainingBonus;
+ const traitSkillBonus=involved.reduce((sum,p)=>sum+(p&&p.trait&&p.trait.id==='work'?1.5:p&&p.trait&&p.trait.id==='leader'?.8:0),0);
+ const executionSkill=(type==='run'?(rbSkill*.52+olSkill*.48):(qbSkill*.62+wrSkill*.38))+(bond?(bond.level||1)*.7:0)+captainInfluence(involved)*100+trainingBonus+traitSkillBonus;
  const avgSeasonFatigue=involved.reduce((n,p)=>n+(p.fatigue||0),0)/involved.length;const fatiguePenalty=Math.max(0,75-avgEnergy)*.0035+avgSeasonFatigue*.0011;
  let tactical=0;
  const offense=season.offenseTactic||'balanced';
@@ -7612,12 +7613,20 @@ function play(type){
   yards=raw>0?Math.max(1,Math.round(raw*formFactor)):raw;
   message=yards>=toGo?'¡Primer down! Has movido las cadenas.':type==='deep'&&yards>=15?'¡Gran pase profundo! Avanzas '+yards+' yardas.':type==='short'?'Pase corto completado: avanzas '+yards+' yardas.':type==='run'&&yards>=6?'¡Buena carrera! Ganas '+yards+' yardas.':yards>0?'Buena ejecución: avanzas '+yards+' yardas.':'La defensa te detiene.';
  }
- involved.forEach(p=>{if(!p.emergency){p.energy=Math.max(15,p.energy-(type==='deep'?5:type==='run'?4:3));if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
+ involved.forEach(p=>{if(!p.emergency){const traitSaving=p.trait&&p.trait.id==='durable'?1:0;p.energy=Math.max(15,p.energy-Math.max(2,(type==='deep'?5:type==='run'?4:3)-traitSaving));if(maybeInjure(p))message+=' ALERTA MÉDICA: '+p.name+' se ha lesionado.';}});
  advanceClock(25+Math.floor(Math.random()*36));
  matchStats.yards+=yards;
  if(type==='run'){addMatchStat(rb,'rushingYards',yards);addMatchStat(ol,'runBlocks',1);if(yards>0)addMatchStat(rb,'rushingAttempts',1);}
  else{addMatchStat(qb,'passingYards',yards);if(yards>0){addMatchStat(qb,'completions',1);addMatchStat(wr,'receptions',1);addMatchStat(wr,'receivingYards',yards);}}
  if(yards<0)field=Math.max(0,field+yards);else field=Math.min(100,field+yards);
+ let traitMoment='';
+ const standout=involved.find(p=>p&&p.trait&&p.trait.id==='clutch'&&quarter===4)||involved.find(p=>p&&p.trait&&p.trait.id==='leader')||involved.find(p=>p&&p.trait&&p.trait.id==='work'&&yards>0)||involved.find(p=>p&&p.trait&&p.trait.id==='durable');
+ if(standout){
+  if(standout.trait.id==='clutch'&&quarter===4)traitMoment=standout.name+' mantiene la sangre fría en el momento decisivo.';
+  else if(standout.trait.id==='leader')traitMoment=standout.name+' anima al ataque y marca el ritmo.';
+  else if(standout.trait.id==='work'&&yards>0)traitMoment=standout.name+' demuestra que el trabajo diario da frutos.';
+  else if(standout.trait.id==='durable')traitMoment=standout.name+' aguanta el desgaste y sigue firme.';
+ }
  let crowdReaction='';
  if(field>=100){
   const reactions=['¡El estadio estalla! La grada celebra el touchdown de Portland.','¡Touchdown! La manada salta y hace temblar Timberline Field.','¡Una jugada para el resumen de la semana! Portland encuentra la zona de anotación.'];
@@ -7638,7 +7647,7 @@ function play(type){
  if(down>4&&!gameOver){defensePending=true;message+=' Cambio de posesión: '+(currentOpponent()||'El rival')+' prepara su ataque. Elige cómo defender.';}
  if(gameOver)message+=' Se agota el reloj: ¡final del partido!';
  paintRoster();paintGame();
- document.getElementById('feedback').textContent=message+(crowdReaction?' '+crowdReaction:'')+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
+ document.getElementById('feedback').textContent=message+(traitMoment?' '+traitMoment:'')+(crowdReaction?' '+crowdReaction:'')+(rotationNote?' '+rotationNote:'')+(exploitWeakness?' Has explotado el punto débil del rival.':'')+(adaptationPenalty>0?' El rival ha empezado a anticipar esta jugada.':'')+' Ejecución: '+Math.round(executionSkill)+'/100 · Energía: '+Math.round(avgEnergy)+'%'+(rival?' · Rival: '+rival.strength:'')+venueNote+'.';
 }
 function showPostgame(){
  awardMatchDevelopment();
